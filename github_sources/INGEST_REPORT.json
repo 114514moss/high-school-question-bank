@@ -1,0 +1,182 @@
+{
+  "generated_at": "2026-12-20T04:52:16.948542+00:00",
+  "root": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources",
+  "repositories": [
+    {
+      "id": "cn-math-taxonomy",
+      "url": "https://github.com/xiaoyang111222/cn-math-taxonomy.git",
+      "homepage": "https://github.com/xiaoyang111222/cn-math-taxonomy",
+      "scope": "高中多学科知识图谱与题库",
+      "directory": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources\\cn-math-taxonomy",
+      "status": "downloaded",
+      "git_output": "Cloning into 'C:\\Users\\MIMOSS\\Documents\\鏂板缓鏂囦欢澶筡question-bank-site\\github_sources\\cn-math-taxonomy'...\n",
+      "license": {
+        "file": "LICENSE",
+        "first_line": "Attribution-NonCommercial 4.0 International",
+        "status": "found"
+      },
+      "file_counts": {
+        "json": 150,
+        "csv": 0,
+        "parquet": 0,
+        "pdf": 0,
+        "markdown": 64,
+        "images": 14,
+        "other": 277
+      },
+      "commit": "41969a0318c1b48a28129480e7aba90e280f0a74"
+    },
+    {
+      "id": "wrong-notebook-question-bank",
+      "url": "https://github.com/margrop/wrong-notebook-question-bank.git",
+      "homepage": "https://github.com/margrop/wrong-notebook-question-bank",
+      "scope": "共享题库 JSON 包与 Schema",
+      "directory": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources\\wrong-notebook-question-bank",
+      "status": "downloaded",
+      "git_output": "Cloning into 'C:\\Users\\MIMOSS\\Documents\\鏂板缓鏂囦欢澶筡question-bank-site\\github_sources\\wrong-notebook-question-bank'...\n",
+      "license": {
+        "file": "LICENSE",
+        "first_line": "MIT License",
+        "status": "found"
+      },
+      "file_counts": {
+        "json": 42,
+        "csv": 0,
+        "parquet": 0,
+        "pdf": 0,
+        "markdown": 8,
+        "images": 0,
+        "other": 12
+      },
+      "commit": "950201928c8048a12de3791826b367c74b9cdea8"
+    },
+    {
+      "id": "gaokao-bench",
+      "url": "https://github.com/OpenLMLab/GAOKAO-Bench.git",
+      "homepage": "https://github.com/OpenLMLab/GAOKAO-Bench",
+      "scope": "高考客观题与主观题评测数据",
+      "directory": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources\\gaokao-bench",
+      "status": "clone_failed",
+      "git_output": "Cloning into 'C:\\Users\\MIMOSS\\Documents\\鏂板缓鏂囦欢澶筡question-bank-site\\github_sources\\gaokao-bench'...\nerror: unable to create file Results/gpt_4_0314_sub/gpt-4-1106-preview_correction_wo_marking_criterion/gpt-4-0314_2010-2022_Chinese_Language_Language_and_Writing_Skills_Open-ended_Questions_wo_marking_criterion.json: Filename too long\nfatal: unable to checkout working tree\nwarning: Clone succeeded, but checkout failed.\nYou can inspect what was checked out with 'git status'\nand retry with 'git restore --source=HEAD :/'\n\n",
+      "license": {
+        "file": "LICENSE",
+        "first_line": "                                 Apache License",
+        "status": "found"
+      },
+      "file_counts": {
+        "json": 87,
+        "csv": 0,
+        "parquet": 0,
+        "pdf": 0,
+        "markdown": 2,
+        "images": 2,
+        "other": 19
+      },
+      "commit": "6dbb24f8d8439041e5431c4c184a582182a6ce9c"
+    },
+    {
+      "id": "study-bundle",
+      "url": "https://github.com/ClassTechStar/High-School-Physics-Chemistry-and-Biology-Study-Bundle.git",
+      "homepage": "https://github.com/ClassTechStar/High-School-Physics-Chemistry-and-Biology-Study-Bundle",
+      "scope": "高中语数英物化生静态题库",
+      "directory": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources\\study-bundle",
+      "status": "downloaded",
+      "git_output": "Cloning into 'C:\\Users\\MIMOSS\\Documents\\鏂板缓鏂囦欢澶筡question-bank-site\\github_sources\\study-bundle'...\n",
+      "license": {
+        "file": "LICENSE",
+        "first_line": "Attribution-NonCommercial-ShareAlike 4.0 International",
+        "status": "found"
+      },
+      "file_counts": {
+        "json": 64,
+        "csv": 0,
+        "parquet": 0,
+        "pdf": 0,
+        "markdown": 20,
+        "images": 7,
+        "other": 213
+      },
+      "commit": "1b31dbdd5375ce18b33d99206cdb7ecb70475ac0"
+    },
+    {
+      "id": "math-question-bank",
+      "url": "https://github.com/JudgePeach/math-question-bank.git",
+      "homepage": "https://github.com/JudgePeach/math-question-bank",
+      "scope": "高中数学本地题库与搜索工具",
+      "directory": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources\\math-question-bank",
+      "status": "downloaded",
+      "git_output": "Cloning into 'C:\\Users\\MIMOSS\\Documents\\鏂板缓鏂囦欢澶筡question-bank-site\\github_sources\\math-question-bank'...\n",
+      "license": {
+        "file": "LICENSE",
+        "first_line": "                    GNU AFFERO GENERAL PUBLIC LICENSE",
+        "status": "found"
+      },
+      "file_counts": {
+        "json": 12,
+        "csv": 0,
+        "parquet": 0,
+        "pdf": 1,
+        "markdown": 7,
+        "images": 7,
+        "other": 709
+      },
+      "commit": "d63496f1fed2dbcb891cac176ecb3d2d5f0212b3"
+    },
+    {
+      "id": "livek12bench",
+      "url": "https://github.com/Tencent-QQMM/LiveK12Bench.git",
+      "homepage": "https://github.com/Tencent-QQMM/LiveK12Bench",
+      "scope": "高中物理化学生物数学多模态评测题",
+      "directory": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources\\livek12bench",
+      "status": "downloaded",
+      "git_output": "Cloning into 'C:\\Users\\MIMOSS\\Documents\\鏂板缓鏂囦欢澶筡question-bank-site\\github_sources\\livek12bench'...\n",
+      "license": {
+        "file": "LICENSE",
+        "first_line": "                                 Apache License",
+        "status": "found"
+      },
+      "file_counts": {
+        "json": 1,
+        "csv": 0,
+        "parquet": 0,
+        "pdf": 0,
+        "markdown": 2,
+        "images": 0,
+        "other": 25
+      },
+      "commit": "2e011eeace44d08cc1597058474e83e9a3abe3fc"
+    },
+    {
+      "id": "tizhuang-agent-skills",
+      "url": "https://github.com/weishao2/tizhuang-agent-skills.git",
+      "homepage": "https://github.com/weishao2/tizhuang-agent-skills",
+      "scope": "题庄 K12 题库 API 适配器，不保证包含题目正文",
+      "directory": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources\\tizhuang-agent-skills",
+      "status": "downloaded",
+      "git_output": "Cloning into 'C:\\Users\\MIMOSS\\Documents\\鏂板缓鏂囦欢澶筡question-bank-site\\github_sources\\tizhuang-agent-skills'...\n",
+      "license": {
+        "file": "LICENSE",
+        "first_line": "MIT License",
+        "status": "found"
+      },
+      "file_counts": {
+        "json": 17,
+        "csv": 0,
+        "parquet": 0,
+        "pdf": 0,
+        "markdown": 25,
+        "images": 19,
+        "other": 86
+      },
+      "commit": "2cda124a59b26222689fc587eef7c8a2a84acaa7"
+    },
+    {
+      "id": "high-school-study-bundle",
+      "url": "https://github.com/ClassTechStar/High-School-Physics-Chemistry-and-Biology-Study-Bundle.git",
+      "homepage": "https://github.com/ClassTechStar/High-School-Physics-Chemistry-and-Biology-Study-Bundle",
+      "scope": "高中六科 JSON 题库",
+      "directory": "C:\\Users\\MIMOSS\\Documents\\新建文件夹\\question-bank-site\\github_sources\\high-school-study-bundle",
+      "status": "skipped_duplicate_url"
+    }
+  ]
+}

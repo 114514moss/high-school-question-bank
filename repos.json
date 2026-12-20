@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cn-math-taxonomy",
+    "url": "https://github.com/xiaoyang111222/cn-math-taxonomy.git",
+    "homepage": "https://github.com/xiaoyang111222/cn-math-taxonomy",
+    "scope": "高中多学科知识图谱与题库"
+  },
+  {
+    "id": "wrong-notebook-question-bank",
+    "url": "https://github.com/margrop/wrong-notebook-question-bank.git",
+    "homepage": "https://github.com/margrop/wrong-notebook-question-bank",
+    "scope": "共享题库 JSON 包与 Schema"
+  },
+  {
+    "id": "gaokao-bench",
+    "url": "https://github.com/OpenLMLab/GAOKAO-Bench.git",
+    "homepage": "https://github.com/OpenLMLab/GAOKAO-Bench",
+    "scope": "高考客观题与主观题评测数据"
+  },
+  {
+    "id": "study-bundle",
+    "url": "https://github.com/ClassTechStar/High-School-Physics-Chemistry-and-Biology-Study-Bundle.git",
+    "homepage": "https://github.com/ClassTechStar/High-School-Physics-Chemistry-and-Biology-Study-Bundle",
+    "scope": "高中语数英物化生静态题库"
+  },
+  {
+    "id": "math-question-bank",
+    "url": "https://github.com/JudgePeach/math-question-bank.git",
+    "homepage": "https://github.com/JudgePeach/math-question-bank",
+    "scope": "高中数学本地题库与搜索工具"
+  },
+  {
+    "id": "livek12bench",
+    "url": "https://github.com/Tencent-QQMM/LiveK12Bench.git",
+    "homepage": "https://github.com/Tencent-QQMM/LiveK12Bench",
+    "scope": "高中物理化学生物数学多模态评测题"
+  },
+  {
+    "id": "tizhuang-agent-skills",
+    "url": "https://github.com/weishao2/tizhuang-agent-skills.git",
+    "homepage": "https://github.com/weishao2/tizhuang-agent-skills",
+    "scope": "题庄 K12 题库 API 适配器，不保证包含题目正文"
+  },
+  {
+    "id": "high-school-study-bundle",
+    "url": "https://github.com/ClassTechStar/High-School-Physics-Chemistry-and-Biology-Study-Bundle.git",
+    "homepage": "https://github.com/ClassTechStar/High-School-Physics-Chemistry-and-Biology-Study-Bundle",
+    "scope": "高中六科 JSON 题库"
+  }
+]

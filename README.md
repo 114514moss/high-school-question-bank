@@ -1,0 +1,105 @@
+# 知题 · 高中题库网站原型
+
+这是一个可直接运行的高中题库网站原型，包含登录窗口、题目浏览、答案解析，以及“先按学科、再按二级分类”的题库导航：先选择数学/物理/化学等学科，再按高一/高二/高三学习进度或题型分类。点击题目后进入全屏答题模式，作答前隐藏参考答案，提交后反馈对错并展示答案解析。还支持学科筛选、关键词搜索、难度排序、收藏，以及可配置远程 API / GitHub Raw JSON 数据源。
+
+## 启动方式
+
+要求 Python 3.9+：
+
+```bash
+cd question-bank-site
+python server.py
+```
+
+浏览器打开：`http://127.0.0.1:8000`
+
+本地 API：
+
+```text
+GET /api/v1/health
+GET /api/v1/questions
+GET /api/v1/questions?subject=math&grade=senior-1
+GET /api/v1/questions?type=single_choice&keyword=函数
+```
+
+点击左侧“配置数据源”可以填写自建 FastAPI 地址或直接返回 JSON 的 GitHub Raw 地址；远程请求失败时自动回退本地 `questions.json`。
+
+兼容返回格式：数组、`{"items": [...]}`、`{"questions": [...]}` 或 `{"data": [...]}`。远程字段支持 `stem/question/text/title`、`analysis/explanation/solution`、`knowledge_points/knowledgePoints/tags` 等常见命名。
+
+## 当前数据
+
+`questions.json` 是用于演示的本地样例数据，覆盖数学、物理、化学、生物、语文、英语、历史、地理、政治，包含高一、高二、高三，以及选择题、填空题、计算题、解答题、阅读理解、完形填空、材料题、写作题。
+
+正式接入第三方数据时，建议保留每道题的 `source`、`source_url`、`license` 和 `review_status` 字段。
+
+## 教材原著链接
+
+网站已接入工作区中的 `人教版高中教材` 目录。打开题目并提交答案后，解析区域会出现“打开对应教材原著”链接，按题目的学科和高一/高二/高三年级映射到对应 PDF。
+
+映射文件为 `textbook_links.json`，当前覆盖数学、物理、化学、生物、语文、英语、历史、地理、政治。链接由本地 `server.py` 的 `/textbooks/...pdf` 路由提供，浏览器会以内嵌 PDF 方式打开。
+
+对应接口：
+
+```text
+GET /api/v1/textbook-link?subject=math&grade=senior-3
+```
+
+如果以后要调整教材版本、册次或补充页码，可直接修改 `textbook_links.json`。当前链接定位到对应教材 PDF 文件；题目知识点仍显示在解析下方，后续可以继续增加 `#page=页码` 或章节定位。
+
+## 后续可扩展
+
+- 接入正式账号系统和 OAuth
+- 使用 PostgreSQL / SQLite 替代 JSON 文件
+- 增加教师导入、审核和下架流程
+- 使用 GitHub Actions 定时同步开放题库
+
+## 数据字段与质量说明
+
+## 当前数据概览
+
+- 数据文件：`questions.json`
+- 根结构：JSON 数组，共 12 道题；每条记录使用稳定的 `id`。
+- 年级分布：高一（`senior-1`）7 道、高二（`senior-2`）2 道、高三（`senior-3`）3 道。
+- 学科枚举：`math`、`physics`、`chemistry`、`biology`、`chinese`、`english`、`history`、`geography`、`politics`，与页面筛选器保持一致。
+- 难度枚举：`easy`/`medium`/`hard`，中文展示字段分别为“基础/中等/提高”。
+
+## 记录字段约定
+
+必填字段：
+
+```text
+id, subject, grade, type, difficulty, difficultyLabel,
+title, answer, analysis, knowledgePoints, source
+```
+
+选择题（`single_choice`、`multiple_choice`）应额外提供 `options` 数组，选项文本建议带有 `A.`、`B.` 等前缀；非选择题可省略该字段。`knowledgePoints` 始终使用字符串数组，便于搜索和标签展示。
+
+## 题型枚举
+
+当前数据使用：
+
+- `single_choice`：单选题
+- `fill_blank`：填空题
+- `calculation`：计算题
+- `material_analysis`：材料题
+- `solution`：解答题
+- `reading`：阅读理解
+- `cloze`：完形填空
+- `writing`：写作题
+
+已修正 `history-s2-001`：题干为材料分析题且没有选项，类型从 `single_choice` 改为 `material_analysis`，避免题型与数据内容矛盾。
+
+## 页面联动检查结论
+
+页面现在采用两级分类：
+
+1. **一级：学科**。页面先展示全部学科、数学、物理、化学、生物、语文、英语、历史、地理、政治卡片；选择学科后，题目列表和二级分类数量都会同步收窄。
+2. **二级：学习进度 / 题型分类**。在当前学科范围内继续选择高一、高二、高三，或单选、多选、填空、计算、解答、阅读、完形、写作、材料、实验等题型。
+
+学科下拉框与学科卡片保持同步，搜索、错题、收藏和重置筛选也会保留这套两级状态。
+
+## 文案与质量检查
+
+- 中文题干、解析和知识点使用完整句式，公式中的上下标、单位和标点已保持可读格式。
+- 英语学科题目保留英文原题，中文解析用于说明语法依据，符合双语题库场景。
+- 数据通过 JSON 解析校验，无重复 `id`；所有记录均含必填字段。

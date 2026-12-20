@@ -1,0 +1,20 @@
+# Local教材 PDF（保留在本机，不上传 GitHub）
+../人教版高中教材/
+人教版高中教材/
+
+# Runtime and local logs
+__pycache__/
+*.pyc
+server.stdout.log
+server.stderr.log
+*.log
+
+# Local temporary/test artifacts
+_tmp/
+_tmp*\ntest_textbook_links.py
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
