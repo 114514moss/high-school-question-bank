@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store
+.env
+.env.*
+.venv/
+venv/
+.question-bank/
+dist/
+
+
+plugins/obsidian/node_modules/
+.runtime/
+
+# Temporarily withdrawn Studio distribution remains local.
+skills/tizhuang-studio/
+docs/studio/
+downloads/studio/
+assets/skill-family/studio-*

@@ -1,0 +1,191 @@
+{
+  "_comment": "已知违规基线 —— check-lint.mjs / check-content.mjs 的白名单。每条必须带 issue 号，禁止无脑扩容。新增违规会使门禁失败。",
+  "lint": {
+    "L1-bare-localStorage": [
+      {
+        "file": "data-sync.js",
+        "issue": "T15",
+        "note": "deviceId 刻意不进 Store 命名空间：设备身份不应随快照同步到其他设备"
+      },
+      {
+        "file": "common-utils.js",
+        "issue": "P1-4",
+        "note": "存储抽象层本身，localStorage 是其底层原语"
+      },
+      {
+        "file": "data-analysis-enhanced.js",
+        "issue": "P1-4",
+        "note": ":498 hspcb_study_time 无读取方，见 T2-3"
+      },
+      {
+        "file": "english-tools.js",
+        "issue": "P1-4",
+        "note": "T2-3 收敛到 HSPCBStore"
+      },
+      {
+        "file": "gamification-system.js",
+        "issue": "P1-4",
+        "note": "T2-3 收敛"
+      },
+      {
+        "file": "learning-tools.js",
+        "issue": "P1-4",
+        "note": "T2-3 收敛；:817 打卡 schema 冲突见 T0-17"
+      },
+      {
+        "file": "study-tools-enhanced.js",
+        "issue": "P2-5",
+        "note": "progress.js:476-478 已登记白名单"
+      },
+      {
+        "file": "mock-exam.js",
+        "issue": "P1-4",
+        "note": "T2-3 收敛"
+      },
+      {
+        "file": "study-dashboard.js",
+        "issue": "P1-4",
+        "note": "T0-17 统一 schema 时一并收敛"
+      },
+      {
+        "file": "platform-system.js",
+        "issue": "P1-4",
+        "note": "T2-3 收敛到 HSPCBStore"
+      },
+      {
+        "file": "progress.js",
+        "issue": "P1-4",
+        "note": "存储抽象层自身（HSPCBStore/HSPCBProgress 实现），localStorage 是其底层原语"
+      },
+      {
+        "file": "study-tools-v2.js",
+        "issue": "P1-4",
+        "note": "T2-3 收敛"
+      },
+      {
+        "file": "theme-bootstrap.js",
+        "issue": "T3-4e",
+        "note": "v1.3 T4 既有白名单例外（HSPCBStore 头部注释明列）：head 内非 defer 同步执行，早于 progress.js，HSPCBStore 尚未定义；且主题 key hspcb_theme/hspcb_dark_mode 按设计不走 hspcb.st. 命名空间（legacyKeys 注释：不含主题偏好）。T3-4e 由 index.html 内联外置，须在此登记"
+      },
+      {
+        "file": "theme-toggle.js",
+        "issue": "T3-4e",
+        "note": "与 theme-bootstrap.js 共用同一对裸 key；HSPCBStore get/set 走 hspcb.st. 前缀，改走抽象层会与引导读写不同 key、破坏主题持久化。v1.3 T4 既有白名单例外，T3-4e 外置后登记"
+      }
+    ],
+    "L2-escapeHtml-duplicates": [
+      {
+        "file": "content.js",
+        "issue": "T1-5",
+        "note": "原 content-deep-v3.js 同文件 3 份顶层声明（v1.8 三代归一后并入 content.js 第三代段），后两处覆盖前一处；前两份已是死代码"
+      },
+      {
+        "file": "global-search.js",
+        "issue": "T1-5",
+        "note": "改用 CommonUtils.escapeHtml"
+      },
+      {
+        "file": "study-tools-v2.js",
+        "issue": "T1-5",
+        "note": "对象属性形式，需先评估语义等价性"
+      },
+      {
+        "file": "subject-gap-2.js",
+        "issue": "T1-5",
+        "note": "改用 CommonUtils.escapeHtml"
+      }
+    ],
+    "L3-inline-hardcoded-color": [
+      {
+        "scope": "index.html 全局",
+        "baselineCount": 35,
+        "issue": "P1-11",
+        "note": "6 学科卡中 3 张内联色（数学与物理同为 #3b82f6、语文与 --chinese 令牌不符）+ platform/checklist 区块内联渐变。每修一处请下调 baselineCount"
+      }
+    ],
+    "L3-missing-token": [
+      {
+        "token": "--english",
+        "issue": "P1-12",
+        "note": "六科中英语无主题色，tokens.css/style.css/theme-dark.css 全无 english 关键字"
+      },
+      {
+        "token": "--math vs --physics 同色",
+        "issue": "P1-11",
+        "note": "两者同为 #3b82f6，数学卡与物理卡视觉无法区分"
+      }
+    ]
+  },
+  "content": {
+    "C1-duplicate-stem": [
+      {
+        "baselineCount": 0,
+        "issue": "P0-4/T1-2",
+        "note": "T1-2 已用 dedupe-by-content.mjs 完成去重：1718 → 1301 唯一题，417 条副本归档至 1.2/data/_archive/。口径=学科+题干+选项集+材料(passage)；只按题干会误伤 135 道独立题。"
+      }
+    ],
+    "C2-knowledgePoints-unresolvable": [
+      {
+        "baselineCount": 892,
+        "issue": "P0-3/T1-4",
+        "note": "T1-4 根因：题库 knowledgePoints 填的是「学科模块名 + 频次标签」（如 光学与原子物理/综合应用/高频考点/基础概念），不是具体知识点，无法映射。治理方向见 docs/TODO-knowledge-points.md"
+      }
+    ],
+    "C3-subject-answer-skew": [
+      {
+        "baselineCount": 0,
+        "issue": "P0-2/T1-3",
+        "note": "T1-3 已修复：balance-answers.mjs 改按学科分桶 + 解析字母引用同步改写，六科最大占比 25.0%~25.3%"
+      }
+    ],
+    "C4-missing-options": [
+      {
+        "baselineCount": 245,
+        "issue": "P0-12/T0-8",
+        "note": "245 道无选项题（math 83/chinese 88/english 74）已由 T0-8 补主观题作答分支 + passage 渲染"
+      }
+    ],
+    "C5-inconsistent-field-name": [
+      {
+        "baselineCount": 1,
+        "issue": "P1-5",
+        "note": "BIO_2024_07 使用中文键 知识要点"
+      }
+    ],
+    "C6-internal-field": [
+      {
+        "baselineCount": 1,
+        "issue": "P1-6",
+        "note": "ENG_2022_08 残留 解析_ignored 调试字段"
+      }
+    ],
+    "C7-template-analysis": [
+      {
+        "baselineCount": 0,
+        "issue": "P1-7/T1-6",
+        "note": "模板化解析（复述题干+报答案字母+套话）。T1-6 人工重写 + AI 味清理两轮共 932 处解析重写后实测 0 道，基线降为 0（原 105）。此后新增任一带此特征的解析都会使门禁失败"
+      }
+    ],
+    "C9-meta-mismatch": [
+      {
+        "baselineCount": 417,
+        "issue": "P0-4/T1-2",
+        "note": "T1-2 去重后 meta.totalQuestions 已同步为 1301"
+      }
+    ],
+    "C11-labeled-shell-analysis": [
+      {
+        "baselineCount": 0,
+        "issue": "P1-7/T1-6",
+        "note": "两类机器模板：(a) 标签壳【考点】…【结论】选X + 填空式排除话术；(b) 半句带答案内容 + 「本题考查…需准确理解…由…的基本原理可判断」空话尾巴。已清零：上一轮 586 题 + 本轮 173 题（化学 32 / 生物 141）逐题人工重写，实测 0 道，基线随之降为 0。此后新增任一标签式解析都会使门禁失败"
+      }
+    ],
+    "C12-marketing-copy": [
+      {
+        "baselineCount": 0,
+        "issue": "P1-7/文案治理",
+        "note": "营销腔与代码中不存在的自造概念（六维标签体系/智能命题引擎/一体两翼/群体学情预警等）。文案层实测 0 处，基线降为 0。扫描面为 9 个文案载体（index/presentation/promo/manifest + platform-system/content-enhancement/gamification-system/global-search/onboarding）；注意 data/_archive/ 下的科普正文与基线文件自身的说明性记录不计入"
+      }
+    ]
+  }
+}
