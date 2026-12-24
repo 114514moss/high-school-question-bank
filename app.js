@@ -31,6 +31,21 @@ const TEXTBOOK_LINKS = {
   politics: {'senior-1':'思想政治/思想政治必修1 中国特色社会主义.pdf','senior-2':'思想政治/思想政治必修4 哲学与文化.pdf','senior-3':'思想政治/思想政治选择性必修3 逻辑与思维.pdf'}
 };
 
+// 仅收录已核实的人教社在线阅读地址；未收录的册次仍跳转官方目录，避免猜测链接。
+const OFFICIAL_TEXTBOOK_LINKS = {
+  math: {
+    "senior-1": { title: "数学（A版）必修第一册", url: "https://book.pep.com.cn/1421001121191/" }
+  },
+  physics: {
+    "senior-1": { title: "物理必修第一册", url: "https://book.pep.com.cn/1441001121191/mobile/index.html#1" }
+  },
+  politics: {
+    "senior-1": { title: "思想政治必修1 中国特色社会主义", url: "https://book.pep.com.cn/1433001111201/" },
+    "senior-2": { title: "思想政治必修2 经济与社会", url: "https://book.pep.com.cn/1433001112211/" },
+    "senior-3": { title: "思想政治必修3 政治与法治", url: "https://book.pep.com.cn/1433001113191/" }
+  }
+};
+
 const PROGRESS_CATEGORIES = [
   { id: 'senior-1', title: '高一', code: 'SENIOR 1', desc: '基础学科与必修上册', subjects: ['math','physics','chemistry','biology','chinese','english','history','geography','politics'] },
   { id: 'senior-2', title: '高二', code: 'SENIOR 2', desc: '学科进阶与专题训练', subjects: ['math','physics','chemistry','biology','chinese','english','history','geography','politics'] },
@@ -51,6 +66,7 @@ const TYPE_CATEGORIES = [
 ];
 
 const WRONG_QUESTION_IDS = new Set(['math-s3-001', 'geography-s2-001']);
+const MAX_RENDERED_QUESTIONS = 40;
 const quizState = { questionId: null, selectedAnswer: '', submitted: false };
 
 const LOCAL_QUESTIONS = [
@@ -73,7 +89,11 @@ const writeStorage = (key, value) => { try { localStorage.setItem(key, value); }
 
 // 两级分类状态：primarySubject 负责一级学科，secondaryClassification 负责进度/题型二级分类。
 // 保留 classification/subject 字段，兼容现有筛选、收藏和错题逻辑。
-const state = { classification: 'progress', secondaryClassification: 'progress', selectedCategory: 'senior-1', subject: 'all', primarySubject: 'all', search: '', sort: 'recommended', questions: LOCAL_QUESTIONS, favorites: new Set(), wrongOnly: false, favoritesOnly: false, apiBase: readStorage('qbank_api_base'), apiKey: readStorage('qbank_api_key') };
+const GITHUB_QUESTION_BASE = 'https://raw.githubusercontent.com/xiaoyang111222/cn-math-taxonomy/main/data/questions/';
+const GITHUB_SUBJECTS = Object.keys(SUBJECTS);
+const remoteSubjectCache = new Map();
+const remoteInflight = new Map();
+const state = { classification: 'progress', secondaryClassification: 'progress', selectedCategory: 'senior-1', subject: 'all', primarySubject: 'all', search: '', sort: 'recommended', questions: LOCAL_QUESTIONS, favorites: new Set(), wrongOnly: false, favoritesOnly: false, apiBase: readStorage('qbank_api_base') || GITHUB_QUESTION_BASE, apiKey: readStorage('qbank_api_key'), remoteLoading: false };
 
 function setPrimarySubject(subject) {
   state.primarySubject = subject || 'all';
@@ -103,6 +123,9 @@ function textbookLabel(question) {
   const relative = TEXTBOOK_LINKS[question.subject]?.[question.grade];
   return relative ? relative.split('/').pop().replace(/\.pdf$/i, '') : '';
 }
+function officialTextbook(question) {
+  return OFFICIAL_TEXTBOOK_LINKS[question.subject]?.[question.grade] || null;
+}
 function getCategoryList() { return currentClassification() === 'progress' ? PROGRESS_CATEGORIES : TYPE_CATEGORIES; }
 function getVisibleQuestions() {
   let list = state.questions.filter((question) => {
@@ -131,6 +154,7 @@ function renderSubjects() {
   }).join('');
   $$('.subject-card').forEach((button) => button.addEventListener('click', () => {
     setPrimarySubject(button.dataset.subjectCard);
+    if (currentSubject() !== 'all') tryLoadRemote(currentSubject());
     const subjectFilter = $('#subjectFilter');
     if (subjectFilter) subjectFilter.value = currentSubject();
     render();
@@ -153,10 +177,11 @@ function renderCategories() {
 
 function renderQuestions() {
   const list = getVisibleQuestions();
+  const visibleList = list.slice(0, MAX_RENDERED_QUESTIONS);
   $('#resultCount').textContent = list.length;
   $('#emptyState').classList.toggle('hidden', list.length > 0);
   $('#questionList').classList.toggle('hidden', list.length === 0);
-  $('#questionList').innerHTML = list.map((question) => `<article class="question-card"><div><div class="question-meta"><span class="badge subject">${escapeHtml(SUBJECTS[question.subject] || question.subject)}</span><span class="badge type">${escapeHtml(TYPE_LABELS[question.type] || question.type)}</span><span class="badge ${getDifficultyClass(question)}">${escapeHtml(question.difficultyLabel || question.difficulty)}</span><span>${escapeHtml(String(question.grade || '').replace('senior-', '高'))} · ${escapeHtml(question.source)}</span></div><h3 class="question-title">${escapeHtml(question.title)}</h3><div class="question-tags">${(question.knowledgePoints || []).map(tag => `<span class="question-tag">${escapeHtml(tag)}</span>`).join('')}</div></div><div class="question-actions"><button class="favorite-button" data-favorite="${question.id}" title="收藏">${state.favorites.has(question.id) ? '★' : '☆'}</button><button class="primary-button" data-question="${question.id}">查看解析</button></div></article>`).join('');
+  $('#questionList').innerHTML = visibleList.map((question) => `<article class="question-card"><div><div class="question-meta"><span class="badge subject">${escapeHtml(SUBJECTS[question.subject] || question.subject)}</span><span class="badge type">${escapeHtml(TYPE_LABELS[question.type] || question.type)}</span><span class="badge ${getDifficultyClass(question)}">${escapeHtml(question.difficultyLabel || question.difficulty)}</span><span>${escapeHtml(String(question.grade || '').replace('senior-', '高'))} · ${escapeHtml(question.source)}</span></div><h3 class="question-title">${escapeHtml(question.title)}</h3><div class="question-tags">${(question.knowledgePoints || []).map(tag => `<span class="question-tag">${escapeHtml(tag)}</span>`).join('')}</div></div><div class="question-actions"><button class="favorite-button" data-favorite="${question.id}" title="收藏">${state.favorites.has(question.id) ? '★' : '☆'}</button><button class="primary-button" data-question="${question.id}">查看解析</button></div></article>`).join('');
   $$('[data-question]').forEach((button) => button.addEventListener('click', () => openQuestion(button.dataset.question)));
   $$('[data-favorite]').forEach((button) => button.addEventListener('click', () => { const id = button.dataset.favorite; state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id); renderQuestions(); showToast(state.favorites.has(id) ? '已收藏题目' : '已取消收藏'); }));
 }
@@ -232,21 +257,85 @@ function openQuestion(id) {
     : `<div class="quiz-free-answer"><textarea id="freeAnswerInput" placeholder="请先写下你的答案，再点击“提交答案”"></textarea></div>`;
   const textbookUrl = textbookHref(question);
   const textbookName = textbookLabel(question);
-  const textbookLink = textbookUrl ? `<a class="textbook-link" href="${escapeHtml(textbookUrl)}" target="_blank" rel="noopener">打开对应教材原著：${escapeHtml(textbookName)} ↗</a>` : '';
+  const official = officialTextbook(question);
+  const officialLink = official
+    ? `<a class="textbook-link" href="${escapeHtml(official.url)}" target="_blank" rel="noopener noreferrer">打开人教社官方教材：${escapeHtml(official.title)} ↗</a>`
+    : '<a class="textbook-link" href="https://jc.pep.com.cn/" target="_blank" rel="noopener noreferrer">人教社官方电子教材目录（请选择高中、学科及册次） ↗</a>';
+  const textbookLink = `<div id="textbookLinks">${officialLink}</div>`;
   $('#questionDetail').innerHTML = `<div class="question-detail-head"><span class="badge subject">${escapeHtml(SUBJECTS[question.subject] || question.subject)}</span><span class="badge type">${escapeHtml(TYPE_LABELS[question.type] || question.type)}</span><span class="badge ${getDifficultyClass(question)}">${escapeHtml(question.difficultyLabel || question.difficulty)}</span><span class="question-tag">${escapeHtml(String(question.grade || '').replace('senior-', '高'))}</span></div><h2 class="question-detail-title">${escapeHtml(question.title)}</h2>${options}<div class="quiz-actions"><button class="primary-button" id="submitAnswerButton" disabled>提交答案</button><span id="quizFeedback" class="quiz-feedback hidden-answer"></span></div><div id="quizAnswerBox" class="answer-box hidden-answer"><strong>参考答案</strong><p>${escapeHtml(question.answer)}</p></div><div id="quizAnalysisBox" class="analysis-box hidden-answer"><h4>答案解析</h4><p>${escapeHtml(question.analysis)}</p>${textbookLink}</div><div class="question-tags">${(question.knowledgePoints || []).map(tag => `<span class="question-tag">${escapeHtml(tag)}</span>`).join('')}</div><p style="font-size:10px;color:#94a0aa;margin:17px 0 0">来源：${escapeHtml(question.source)}</p>`;
   $$('.option-item[data-option]').forEach(option => option.addEventListener('click', () => selectAnswer(option.dataset.option)));
   $('#freeAnswerInput')?.addEventListener('input', event => { quizState.selectedAnswer = event.target.value; $('#submitAnswerButton').disabled = !event.target.value.trim(); });
   $('#submitAnswerButton').addEventListener('click', submitAnswer);
+  {
+    const query = new URLSearchParams({ subject: question.subject, grade: question.grade });
+    fetch(`./api/v1/textbook-link?${query}`).then(response => response.ok ? response.json() : null).then(result => {
+      const container = $('#textbookLinks');
+      if (!container || quizState.questionId !== id) return;
+      if (!official && result?.official?.url && result.official.url.startsWith("https://book.pep.com.cn/") && result.official.title) {
+        const officialAnchor = document.createElement("a");
+        officialAnchor.className = "textbook-link";
+        officialAnchor.href = result.official.url;
+        officialAnchor.target = "_blank";
+        officialAnchor.rel = "noopener noreferrer";
+        officialAnchor.textContent = `打开人教社官方教材：${result.official.title} ↗`;
+        container.replaceChildren(officialAnchor);
+      }
+      if (!result?.ok) return;
+      const link = document.createElement('a');
+      link.className = 'textbook-link';
+      link.href = textbookUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = `打开本地教材：${textbookName} ↗`;
+      container.prepend(link);
+    }).catch(() => {});
+  }
   openModal('#questionModal');
 }
 
 function showToast(message) { const toast = $('#toast'); toast.textContent = message; toast.classList.remove('hidden'); setTimeout(() => toast.classList.add('hidden'), 2200); }
 
-async function tryLoadRemote() {
+function isGithubSource(value) {
+  return value === GITHUB_QUESTION_BASE || /cn-math-taxonomy\/main\/data\/questions\/?$/i.test(value);
+}
+
+function mergeRemoteQuestions() {
+  state.questions = [...LOCAL_QUESTIONS, ...[...remoteSubjectCache.values()].flat()];
+}
+
+async function loadGithubSubject(subject) {
+  if (!subject || subject === 'all') return;
+  if (remoteSubjectCache.has(subject)) return;
+  if (remoteInflight.has(subject)) return remoteInflight.get(subject);
+  const headers = state.apiKey ? { 'X-API-Key': state.apiKey } : {};
+  const request = fetch(`${GITHUB_QUESTION_BASE}${subject}.json`, { headers })
+    .then(response => { if (!response.ok) throw new Error(`GitHub ${subject} response failed`); return response.json(); })
+    .then(batch => {
+      const normalized = (Array.isArray(batch) ? batch : []).map((item, index) => normalizeRemoteQuestion(item, index, subject)).filter(q => q.title);
+      if (!normalized.length) throw new Error('empty GitHub payload');
+      remoteSubjectCache.set(subject, normalized);
+      mergeRemoteQuestions();
+      render();
+      showToast(`已加载${SUBJECTS[subject] || subject}题库：${normalized.length} 道`);
+    })
+    .finally(() => remoteInflight.delete(subject));
+  remoteInflight.set(subject, request);
+  return request;
+}
+
+async function tryLoadRemote(subjectOverride) {
   if (!state.apiBase) return;
+  state.remoteLoading = true;
   try {
     const headers = state.apiKey ? { 'X-API-Key': state.apiKey } : {};
     const trimmedBase = state.apiBase.trim();
+    if (isGithubSource(trimmedBase)) {
+      const subject = subjectOverride || currentSubject();
+      // Keep first paint local. GitHub files are large, so load one subject after a subject is selected.
+      if (subject === 'all') return;
+      await loadGithubSubject(subject);
+      return;
+    }
     const endpoint = /\.json(?:\?.*)?$/i.test(trimmedBase) || /\/questions(?:\?.*)?$/i.test(trimmedBase)
       ? trimmedBase
       : `${trimmedBase.replace(/\/$/, '')}/questions`;
@@ -257,19 +346,50 @@ async function tryLoadRemote() {
     if (!incoming.length) throw new Error('empty payload');
     state.questions = incoming.map(normalizeRemoteQuestion).filter(q => q.title);
     showToast(`已接入远程题库：${state.questions.length} 道`); render();
-  } catch (error) { showToast('远程接口暂不可用，已使用本地示例题库'); }
+  } catch (error) { showToast('GitHub/API 暂不可用，已使用本地示例题库'); } finally { state.remoteLoading = false; }
 }
 
-function normalizeRemoteQuestion(item, index) {
+function normalizeRemoteQuestion(item, index, subjectHint = currentSubject() === 'all' ? 'math' : currentSubject()) {
   const subjectMap = { '数学':'math','物理':'physics','化学':'chemistry','生物':'biology','语文':'chinese','英语':'english','历史':'history','地理':'geography','政治':'politics' };
-  const typeMap = { '单选题':'single_choice','多选题':'multiple_choice','填空题':'fill_blank','计算题':'calculation','解答题':'solution','阅读理解':'reading','完形填空':'cloze','写作题':'writing','材料题':'material_analysis','实验题':'experiment' };
-  const subject = subjectMap[item.subject] || item.subject || item.course || 'math';
+  const typeMap = { '单选题':'single_choice','多选题':'multiple_choice','填空题':'fill_blank','计算题':'calculation','解答题':'solution','阅读理解':'reading','完形填空':'cloze','写作题':'writing','材料题':'material_analysis','实验题':'experiment', choice:'single_choice', numeric:'fill_blank', text:'solution', short_answer:'solution' };
+  const subject = subjectMap[item.subject] || item.subject || item.course || subjectHint || 'math';
   const type = typeMap[item.questionType] || typeMap[item.type] || item.questionType || item.type || 'single_choice';
-  const rawGrade = item.grade || item.level || item.stage || 'senior-1';
-  const gradeMap = { '高一':'senior-1','高二':'senior-2','高三':'senior-3','senior1':'senior-1','senior2':'senior-2','senior3':'senior-3' };
-  const difficulty = item.difficulty === 'hard' || item.difficulty === 3 || item.difficulty === '提高' ? 'hard' : item.difficulty === 'medium' || item.difficulty === 2 || item.difficulty === '中等' ? 'medium' : 'easy';
+  const rawGrade = item.grade || item.level || item.stage || '';
+  const topicId = String(item.topicId || item.topic_id || item.topic || item.topicName || '');
+  const grade = normalizeRemoteGrade(rawGrade, topicId);
+  const difficulty = item.difficulty === 'hard' || item.difficulty === 'challenge' || item.difficulty === 3 || item.difficulty === '提高' ? 'hard' : item.difficulty === 'medium' || item.difficulty === 'standard' || item.difficulty === 2 || item.difficulty === '中等' ? 'medium' : 'easy';
   const points = item.knowledge_points || item.knowledgePoints || item.tags || [];
-  return { id: String(item.id || item.question_id || `remote-${index}`), subject, grade: String(gradeMap[rawGrade] || rawGrade), type, difficulty, difficultyLabel: item.difficultyLabel || ({easy:'基础', medium:'中等', hard:'提高'}[difficulty]), title: String(item.title || item.stem || item.question || item.text || ''), options: item.options ? (Array.isArray(item.options) ? item.options : Object.entries(item.options).map(([key,value]) => `${key}. ${value}`)) : [], answer: item.answer || item.correct_answer || '见解析', analysis: item.analysis || item.explanation || item.solution || '暂无解析', knowledgePoints: Array.isArray(points) ? points : [String(points)], source: String(item.source_name || item.source || '远程 API') };
+  const rawOptions = item.options || item.choices || [];
+  const options = Array.isArray(rawOptions) ? rawOptions.map(option => typeof option === 'string' ? option : `${option.key || option.label || ''}. ${option.text || option.value || ''}`.trim()) : Object.entries(rawOptions).map(([key,value]) => `${key}. ${value}`);
+  const topic = item.topic || item.topicName || item.topicId || '';
+  return { id: String(item.id || item.question_id || `remote-${index}`), subject, grade, type, difficulty, difficultyLabel: item.difficultyLabel || ({easy:'基础', medium:'中等', hard:'提高'}[difficulty]), title: String(item.title || item.stem || item.question || item.prompt || item.text || ''), options, answer: Array.isArray(item.answer) ? item.answer.join(', ') : String(item.answer || item.correct_answer || '见解析'), analysis: String(item.analysis || item.explanation || item.solution || '暂无解析'), knowledgePoints: Array.isArray(points) ? points : [String(points || topic)].filter(Boolean), source: String(item.source_name || item.source || 'GitHub cn-math-taxonomy') };
+}
+
+function normalizeRemoteGrade(rawGrade, topicId = '') {
+  const value = String(rawGrade ?? '').trim().toLowerCase().replace(/[ _]/g, '-');
+  const explicit = {
+    '高一': 'senior-1', '高一上': 'senior-1', '高一下': 'senior-1', '高1': 'senior-1',
+    '高二': 'senior-2', '高二上': 'senior-2', '高二下': 'senior-2', '高2': 'senior-2',
+    '高三': 'senior-3', '高三上': 'senior-3', '高三下': 'senior-3', '高3': 'senior-3',
+    senior: 'senior-1', 'senior-1': 'senior-1', senior1: 'senior-1', 'grade-10': 'senior-1',
+    'senior-2': 'senior-2', senior2: 'senior-2', 'grade-11': 'senior-2',
+    'senior-3': 'senior-3', senior3: 'senior-3', 'grade-12': 'senior-3'
+  };
+  if (explicit[rawGrade] || explicit[value]) return explicit[rawGrade] || explicit[value];
+  if (/高一|高1|grade(?:-|_)?10/.test(value)) return 'senior-1';
+  if (/高二|高2|grade(?:-|_)?11/.test(value)) return 'senior-2';
+  if (/高三|高3|grade(?:-|_)?12/.test(value)) return 'senior-3';
+
+  // cn-math-taxonomy politics questions omit grade. Their topic IDs follow
+  // textbook groups: h001-h046 (必修一/二), h047-h103 (必修三/四),
+  // h104-h153 (选择性必修一至三), corresponding to high 1/2/3 progress.
+  const topicNumber = Number((String(topicId).match(/_h(\d+)/i) || [])[1]);
+  if (Number.isFinite(topicNumber)) {
+    if (topicNumber <= 46) return 'senior-1';
+    if (topicNumber <= 103) return 'senior-2';
+    return 'senior-3';
+  }
+  return 'senior-1';
 }
 
 $$('.nav-item').forEach((item) => item.addEventListener('click', () => {
@@ -289,7 +409,7 @@ $$('.classification-tab').forEach(tab => tab.addEventListener('click', () => {
   setSecondaryClassification(tab.dataset.classification); state.selectedCategory = currentClassification() === 'progress' ? 'senior-1' : 'single_choice'; render();
 }));
 $('#searchInput').addEventListener('input', (event) => { state.search = event.target.value; renderQuestions(); });
-$('#subjectFilter').addEventListener('change', (event) => { setPrimarySubject(event.target.value); render(); });
+$('#subjectFilter').addEventListener('change', (event) => { setPrimarySubject(event.target.value); render(); if (currentSubject() !== 'all') tryLoadRemote(currentSubject()); });
 $('#sortSelect').addEventListener('change', (event) => { state.sort = event.target.value; renderQuestions(); });
 $('#resetFilters').addEventListener('click', () => {
   state.search = ''; setPrimarySubject('all'); state.sort = 'recommended';
@@ -311,4 +431,3 @@ $('#helpButton').addEventListener('click', () => showToast('先选年级或题�
 document.addEventListener('keydown', (event) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('#searchInput').focus(); } if (event.key === 'Escape') $$('.modal-backdrop').forEach(backdrop => backdrop.classList.add('hidden')); });
 
 render();
-tryLoadRemote();

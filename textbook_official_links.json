@@ -1,0 +1,28 @@
+{
+  "math": {
+    "senior-1": {
+      "title": "数学（A版）必修第一册",
+      "url": "https://book.pep.com.cn/1421001121191/"
+    }
+  },
+  "physics": {
+    "senior-1": {
+      "title": "物理必修第一册",
+      "url": "https://book.pep.com.cn/1441001121191/mobile/index.html#1"
+    }
+  },
+  "politics": {
+    "senior-1": {
+      "title": "思想政治必修1 中国特色社会主义",
+      "url": "https://book.pep.com.cn/1433001111201/"
+    },
+    "senior-2": {
+      "title": "思想政治必修2 经济与社会",
+      "url": "https://book.pep.com.cn/1433001112211/"
+    },
+    "senior-3": {
+      "title": "思想政治必修3 政治与法治",
+      "url": "https://book.pep.com.cn/1433001113191/"
+    }
+  }
+}

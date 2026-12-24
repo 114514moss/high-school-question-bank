@@ -11,11 +11,40 @@ ROOT = Path(__file__).resolve().parent
 TEXTBOOK_ROOT = ROOT.parent / "人教版高中教材"
 DATA_FILE = ROOT / "questions.json"
 TEXTBOOK_LINKS_FILE = ROOT / "textbook_links.json"
+OFFICIAL_TEXTBOOK_LINKS_FILE = ROOT / "textbook_official_links.json"
+QUESTIONS_CACHE = None
+TEXTBOOK_LINKS_CACHE = None
+OFFICIAL_TEXTBOOK_LINKS_CACHE = None
 
 
 def load_questions():
-    with DATA_FILE.open("r", encoding="utf-8") as file:
-        return json.load(file)
+    global QUESTIONS_CACHE
+    if QUESTIONS_CACHE is None:
+        with DATA_FILE.open("r", encoding="utf-8") as file:
+            QUESTIONS_CACHE = json.load(file)
+    return QUESTIONS_CACHE
+
+
+def load_textbook_links():
+    global TEXTBOOK_LINKS_CACHE
+    if TEXTBOOK_LINKS_CACHE is None:
+        try:
+            TEXTBOOK_LINKS_CACHE = json.loads(TEXTBOOK_LINKS_FILE.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            TEXTBOOK_LINKS_CACHE = {}
+    return TEXTBOOK_LINKS_CACHE
+
+
+def load_official_textbook_links():
+    global OFFICIAL_TEXTBOOK_LINKS_CACHE
+    if OFFICIAL_TEXTBOOK_LINKS_CACHE is None:
+        try:
+            OFFICIAL_TEXTBOOK_LINKS_CACHE = json.loads(
+                OFFICIAL_TEXTBOOK_LINKS_FILE.read_text(encoding="utf-8")
+            )
+        except (OSError, json.JSONDecodeError):
+            OFFICIAL_TEXTBOOK_LINKS_CACHE = {}
+    return OFFICIAL_TEXTBOOK_LINKS_CACHE
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -24,7 +53,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Cache-Control", "no-store")
+        if self.path.startswith("/api/"):
+            self.send_header("Cache-Control", "no-store")
+        elif self.path.startswith("/textbooks/"):
+            self.send_header("Cache-Control", "public, max-age=86400")
+        else:
+            self.send_header("Cache-Control", "public, max-age=3600")
         super().end_headers()
 
     def do_OPTIONS(self):
@@ -53,16 +87,14 @@ class Handler(SimpleHTTPRequestHandler):
     def textbook_link(self, query):
         subject = query.get("subject", [None])[0]
         grade = query.get("grade", [None])[0]
-        try:
-            mapping = json.loads(TEXTBOOK_LINKS_FILE.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            mapping = {}
+        mapping = load_textbook_links()
+        official = load_official_textbook_links().get(subject, {}).get(grade, {})
         relative = mapping.get(subject, {}).get(grade)
         if not relative:
-            return {"ok": False, "message": "没有找到对应教材"}
+            return {"ok": False, "message": "没有找到对应教材", "official": official}
         target = (TEXTBOOK_ROOT / relative).resolve()
         if not target.is_file() or TEXTBOOK_ROOT.resolve() not in target.parents:
-            return {"ok": False, "message": "教材文件不存在"}
+            return {"ok": False, "message": "教材文件不存在", "official": official}
         return {
             "ok": True,
             "subject": subject,
@@ -70,6 +102,7 @@ class Handler(SimpleHTTPRequestHandler):
             "title": target.stem,
             "url": "/textbooks/" + quote(relative.replace("\\", "/"), safe="/()（）·、，。_-"),
             "path": relative.replace("\\", "/"),
+            "official": official,
         }
 
     def serve_textbook(self, encoded_relative):

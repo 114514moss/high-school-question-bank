@@ -7,7 +7,7 @@
 要求 Python 3.9+：
 
 ```bash
-cd question-bank-site
+cd high-school-question-bank
 python server.py
 ```
 
@@ -22,9 +22,11 @@ GET /api/v1/questions?subject=math&grade=senior-1
 GET /api/v1/questions?type=single_choice&keyword=函数
 ```
 
-点击左侧“配置数据源”可以填写自建 FastAPI 地址或直接返回 JSON 的 GitHub Raw 地址；远程请求失败时自动回退本地 `questions.json`。
+页面默认接入 GitHub 公开题库 `xiaoyang111222/cn-math-taxonomy` 的 Raw JSON：首次打开先使用内置 12 道样例题，选择具体学科后才按需加载 `data/questions/{subject}.json`，并将已加载结果缓存在当前页面；这样首屏不等待远程网络，也不会并行下载全部学科。远程请求失败时会继续使用页面内置的本地示例题库。点击左侧“配置数据源”仍可以替换为自建 FastAPI 地址或其他 GitHub Raw JSON。该仓库声明 CC BY-NC 4.0，正式使用前请保留署名并确认非商业用途。登录窗口与 GitHub 登录入口也是演示交互，不会连接真实账号服务。
 
 兼容返回格式：数组、`{"items": [...]}`、`{"questions": [...]}` 或 `{"data": [...]}`。远程字段支持 `stem/question/text/title`、`analysis/explanation/solution`、`knowledge_points/knowledgePoints/tags` 等常见命名。
+
+政治学科的 `cn-math-taxonomy` 题目有些记录不直接提供 `grade`，页面会根据 `topicId` 的教材分组补全年级：`h001-h046` 映射高一、`h047-h103` 映射高二、`h104-h153` 映射高三；若第三方数据提供显式年级，则优先使用显式值。
 
 ## 当前数据
 
@@ -34,9 +36,9 @@ GET /api/v1/questions?type=single_choice&keyword=函数
 
 ## 教材原著链接
 
-网站已接入工作区中的 `人教版高中教材` 目录。打开题目并提交答案后，解析区域会出现“打开对应教材原著”链接，按题目的学科和高一/高二/高三年级映射到对应 PDF。
+打开题目并提交答案后，解析区域优先提供已核实的人教社官方在线阅读链接（当前已接入数学 A 版必修第一册、物理必修第一册和思想政治必修 1—3）；其他册次提供[人教社官方电子教材目录](https://jc.pep.com.cn/)入口，请在官网选择高中、学科和册次。当前没有下载教材正文，官方在线阅读链接不代表授权复制或再发布。若项目同级的 `人教版高中教材` 目录包含对应的合法 PDF，解析区域还会显示本地教材链接；缺少文件时不会显示失效的本地链接。
 
-映射文件为 `textbook_links.json`，当前覆盖数学、物理、化学、生物、语文、英语、历史、地理、政治。链接由本地 `server.py` 的 `/textbooks/...pdf` 路由提供，浏览器会以内嵌 PDF 方式打开。
+教材册次映射文件为 `textbook_links.json`，官方在线阅读映射为 `textbook_official_links.json`（仅保存已核实地址），当前覆盖数学、物理、化学、生物、语文、英语、历史、地理、政治。合法本地 PDF 由本地 `server.py` 的 `/textbooks/...pdf` 路由提供，浏览器会以内嵌 PDF 方式打开。
 
 对应接口：
 
@@ -44,7 +46,7 @@ GET /api/v1/questions?type=single_choice&keyword=函数
 GET /api/v1/textbook-link?subject=math&grade=senior-3
 ```
 
-如果以后要调整教材版本、册次或补充页码，可直接修改 `textbook_links.json`。当前链接定位到对应教材 PDF 文件；题目知识点仍显示在解析下方，后续可以继续增加 `#page=页码` 或章节定位。
+如果以后要调整教材版本、册次或补充页码，可直接修改 `textbook_links.json`，并确保对应 PDF 文件存在于同级教材目录。当前链接定位到对应教材 PDF 文件；题目知识点仍显示在解析下方，后续可以继续增加 `#page=页码` 或章节定位。
 
 ## 后续可扩展
 

@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1220" />
   <title>知题 · 高中题库</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -30,8 +27,8 @@
 
       <div class="workspace-label source-label">数据源</div>
       <div class="source-card">
-        <div class="source-status"><span class="status-dot"></span>本地题库已连接</div>
-        <div class="source-name">GitHub / 可配置 API</div>
+        <div class="source-status"><span class="status-dot"></span>GitHub 题库已接入</div>
+        <div class="source-name">cn-math-taxonomy / 可配置 API</div>
         <button class="source-link" id="openSourceConfig">配置数据源 <span>→</span></button>
       </div>
 
@@ -148,8 +145,8 @@
       <button class="modal-close" data-close-modal="sourceModal">×</button>
       <div class="eyebrow">DATA CONNECTION</div>
       <h2 id="sourceModalTitle">配置数据源</h2>
-      <p class="modal-subtitle">默认使用本地示例数据。填写 API 地址后，网站会优先请求远程题库，失败时自动回退到本地数据。</p>
-      <label>题库 API 地址<input id="apiBaseInput" placeholder="例如 https://your-api.example.com/api/v1" /></label>
+      <p class="modal-subtitle">默认接入 GitHub 公开题库，失败时自动回退到本地示例数据。也可以替换为自建 API 或其他 GitHub Raw JSON。</p>
+      <label>题库 API 地址<input id="apiBaseInput" placeholder="默认：GitHub cn-math-taxonomy Raw 数据源" /></label>
       <label>API Key（可选）<input id="apiKeyInput" type="password" placeholder="仅保存在当前浏览器" /></label>
       <div class="source-options">
         <div class="source-option"><strong>推荐：自建 FastAPI</strong><span>支持 /questions?subject=math 等接口</span></div>
