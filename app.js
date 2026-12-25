@@ -303,7 +303,7 @@ function mergeRemoteQuestions() {
   state.questions = [...LOCAL_QUESTIONS, ...[...remoteSubjectCache.values()].flat()];
 }
 
-async function loadGithubSubject(subject) {
+async function loadGithubSubject(subject, options = {}) {
   if (!subject || subject === 'all') return;
   if (remoteSubjectCache.has(subject)) return;
   if (remoteInflight.has(subject)) return remoteInflight.get(subject);
@@ -316,7 +316,7 @@ async function loadGithubSubject(subject) {
       remoteSubjectCache.set(subject, normalized);
       mergeRemoteQuestions();
       render();
-      showToast(`已加载${SUBJECTS[subject] || subject}题库：${normalized.length} 道`);
+      if (!options.silent) showToast(`已加载${SUBJECTS[subject] || subject}题库：${normalized.length} 道`);
     })
     .finally(() => remoteInflight.delete(subject));
   remoteInflight.set(subject, request);
@@ -431,3 +431,9 @@ $('#helpButton').addEventListener('click', () => showToast('先选年级或题�
 document.addEventListener('keydown', (event) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('#searchInput').focus(); } if (event.key === 'Escape') $$('.modal-backdrop').forEach(backdrop => backdrop.classList.add('hidden')); });
 
 render();
+// Warm every subject in the background so the navigation counts represent
+// the complete catalogue instead of only the 12 local fallback examples.
+if (isGithubSource(state.apiBase)) {
+  Promise.allSettled(GITHUB_SUBJECTS.map(subject => loadGithubSubject(subject, { silent: true })))
+    .then(() => render());
+}

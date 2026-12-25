@@ -22,7 +22,7 @@ GET /api/v1/questions?subject=math&grade=senior-1
 GET /api/v1/questions?type=single_choice&keyword=函数
 ```
 
-页面默认接入 GitHub 公开题库 `xiaoyang111222/cn-math-taxonomy` 的 Raw JSON：首次打开先使用内置 12 道样例题，选择具体学科后才按需加载 `data/questions/{subject}.json`，并将已加载结果缓存在当前页面；这样首屏不等待远程网络，也不会并行下载全部学科。远程请求失败时会继续使用页面内置的本地示例题库。点击左侧“配置数据源”仍可以替换为自建 FastAPI 地址或其他 GitHub Raw JSON。该仓库声明 CC BY-NC 4.0，正式使用前请保留署名并确认非商业用途。登录窗口与 GitHub 登录入口也是演示交互，不会连接真实账号服务。
+页面默认接入 GitHub 公开题库 `xiaoyang111222/cn-math-taxonomy` 的 Raw JSON：首次打开先使用内置 12 道样例题，随后在后台预加载各学科的 `data/questions/{subject}.json`，并将已加载结果缓存在当前页面；因此学科卡片和二级分类会逐步显示完整数量，首屏仍不等待远程网络。远程请求失败时会继续使用页面内置的本地示例题库。点击左侧“配置数据源”仍可以替换为自建 FastAPI 地址或其他 GitHub Raw JSON。该仓库声明 CC BY-NC 4.0，正式使用前请保留署名并确认非商业用途。登录窗口与 GitHub 登录入口也是演示交互，不会连接真实账号服务。
 
 兼容返回格式：数组、`{"items": [...]}`、`{"questions": [...]}` 或 `{"data": [...]}`。远程字段支持 `stem/question/text/title`、`analysis/explanation/solution`、`knowledge_points/knowledgePoints/tags` 等常见命名。
 
