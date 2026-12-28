@@ -1,0 +1,222 @@
+[
+  {
+    "id": "sb-physics-001",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "difficultyLabel": "基础",
+    "title": "质量 m = 2 kg 的物体放在光滑水平面上，受到水平向右的拉力 F = 6 N，物体的加速度大小是（　）",
+    "options": [
+      "A. 3 m/s²",
+      "B. 2 m/s²",
+      "C. 12 m/s²",
+      "D. 6 m/s²"
+    ],
+    "answer": "A",
+    "analysis": "思路：应用牛顿第二定律 F = ma。关键步骤：光滑水平面没有摩擦力，合力即拉力 F = 6 N，a = F/m = 6/2 = 3 m/s²，方向水平向右。易错点：不要误把质量与加速度相除（m/F），或漏看“光滑”二字而多算摩擦力。",
+    "knowledgePoints": [
+      "牛顿第二定律",
+      "光滑水平面"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-002",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "difficultyLabel": "基础",
+    "title": "重 20 N 的物体静止在水平桌面上，桌面对物体的支持力大小是（　）",
+    "options": [
+      "A. 0 N",
+      "B. 10 N",
+      "C. 20 N",
+      "D. 40 N"
+    ],
+    "answer": "C",
+    "analysis": "思路：对静止物体做受力分析，利用二力平衡。关键步骤：物体只受竖直向下的重力 G = 20 N 和桌面的支持力 N，静止即合力为零，所以 N = G = 20 N，与物体受力方向相反。易错点：误以为支持力等于重力加压力或为零，忽略平衡条件。",
+    "knowledgePoints": [
+      "二力平衡",
+      "受力分析"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-003",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "difficultyLabel": "基础",
+    "title": "关于惯性，下列说法正确的是（　）",
+    "options": [
+      "A. 物体运动越快，惯性越大",
+      "B. 物体的质量越大，惯性越大",
+      "C. 静止的物体没有惯性",
+      "D. 惯性是一种力"
+    ],
+    "answer": "B",
+    "analysis": "思路：惯性是物体保持原来运动状态的固有属性。关键步骤：惯性大小只由质量决定，质量越大惯性越大；一切物体在任何时刻、任何运动状态下都有惯性；惯性不是力，不能说“受到惯性作用”。易错点：把速度大小或受力大小当作惯性大小的量度。",
+    "knowledgePoints": [
+      "惯性",
+      "质量是惯性大小的量度"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-004",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "质量 m = 1 kg 的物体在粗糙水平面上受到水平向右的拉力 F = 5 N，物体与水平面间的动摩擦因数 μ = 0.2，取 g = 10 m/s²，物体的加速度大小是（　）",
+    "options": [
+      "A. 5 m/s²",
+      "B. 3 m/s²",
+      "C. 2 m/s²",
+      "D. 7 m/s²"
+    ],
+    "answer": "B",
+    "analysis": "思路：先求滑动摩擦力，再用牛顿第二定律求加速度。关键步骤：滑动摩擦力 f = μN = μmg = 0.2 × 1 × 10 = 2 N，方向与运动方向相反；合力 F合 = F − f = 5 − 2 = 3 N，a = F合/m = 3/1 = 3 m/s²。易错点：把拉力直接除以质量得 5 m/s²，忘记减去摩擦力。",
+    "knowledgePoints": [
+      "滑动摩擦力",
+      "牛顿第二定律"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-005",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "质量 m = 4 kg 的物体在水平面上运动，受到水平向右的拉力 F = 12 N、水平向左的摩擦力 f = 4 N，物体的加速度大小是（　）",
+    "options": [
+      "A. 2 m/s²",
+      "B. 3 m/s²",
+      "C. 4 m/s²",
+      "D. 1 m/s²"
+    ],
+    "answer": "A",
+    "analysis": "思路：先求水平方向合力，再用 a = F合/m。关键步骤：拉力与摩擦力方向相反，F合 = 12 − 4 = 8 N，a = 8/4 = 2 m/s²，方向与合力方向相同（水平向右）。易错点：把两个力相加得 4 m/s²，或忘记质量单位。",
+    "knowledgePoints": [
+      "合力",
+      "牛顿第二定律"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-006",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "倾角 θ = 30° 的光滑斜面上，质量 m = 2 kg 的滑块由静止开始下滑，取 g = 10 m/s²，滑块下滑的加速度大小是（　）",
+    "options": [
+      "A. 10 m/s²",
+      "B. 5 m/s²",
+      "C. 8.66 m/s²",
+      "D. 2.5 m/s²"
+    ],
+    "answer": "B",
+    "analysis": "思路：沿斜面方向分解重力。关键步骤：光滑斜面没有摩擦，重力沿斜面向下的分力为 mg sinθ，支持力与重力垂直分量抵消；a = g sinθ = 10 × 0.5 = 5 m/s²，与质量无关。易错点：误用 a = g cosθ 得 8.66 m/s²，或误以为质量会影响加速度。",
+    "knowledgePoints": [
+      "斜面受力分解",
+      "匀加速直线运动"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-007",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "质量分别为 m_A = 2 kg、m_B = 3 kg 的物块 A、B 用轻绳相连，放在光滑水平面上。水平拉力 F = 10 N 作用在 A 上，方向沿绳所在直线向外。绳中张力大小是（　）",
+    "options": [
+      "A. 10 N",
+      "B. 6 N",
+      "C. 4 N",
+      "D. 2 N"
+    ],
+    "answer": "B",
+    "analysis": "思路：先整体求加速度，再隔离求张力。关键步骤：整体 a = F/(m_A + m_B) = 10/5 = 2 m/s²；隔离 B，绳的拉力即 B 的合力，T = m_B·a = 3 × 2 = 6 N。易错点：误以为拉力等于绳张力（10 N），或隔离 A 时忘记 A 本身还受 F 作用。",
+    "knowledgePoints": [
+      "连接体问题",
+      "整体法与隔离法"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-008",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "difficultyLabel": "提高",
+    "title": "质量 m = 50 kg 的人站在电梯内的体重计上，电梯以 a = 2 m/s² 的加速度竖直向上匀加速运动，取 g = 10 m/s²，体重计的示数是（　）",
+    "options": [
+      "A. 400 N",
+      "B. 500 N",
+      "C. 600 N",
+      "D. 100 N"
+    ],
+    "answer": "C",
+    "analysis": "思路：超重问题，列牛顿第二定律方程。关键步骤：体重计示数等于人受到的支持力 N；向上为正，N − mg = ma，N = m(g + a) = 50 × (10 + 2) = 600 N。易错点：误用 mg − N = ma 得 400 N，那是电梯加速下降时的情形。",
+    "knowledgePoints": [
+      "超重与失重",
+      "牛顿第二定律"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-009",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "difficultyLabel": "提高",
+    "title": "质量 m = 2 kg 的滑块恰能沿倾角 θ = 37° 的粗糙斜面匀速下滑，取 g = 10 m/s²，sin37° = 0.6，cos37° = 0.8，滑块与斜面间的动摩擦因数为（　）",
+    "options": [
+      "A. 0.5",
+      "B. 0.6",
+      "C. 0.75",
+      "D. 0.8"
+    ],
+    "answer": "C",
+    "analysis": "思路：匀速下滑时沿斜面方向受力平衡。关键步骤：重力沿斜面向下的分力 mg sinθ 与滑动摩擦力 μmg cosθ 平衡，μ = sinθ/cosθ = tan37° = 0.6/0.8 = 0.75。易错点：直接答 0.6 或 0.8，混淆正弦与正切，或误以为匀速时 μ = 0。",
+    "knowledgePoints": [
+      "斜面上的匀速运动",
+      "动摩擦因数"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-physics-010",
+    "subject": "physics",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "difficultyLabel": "提高",
+    "title": "质量 m = 1 kg 的物体静止在光滑水平面上，前 2 s 受到水平向右的恒力 F = 4 N，2 s 末撤去该力，物体在接下来的 2 s 内保持匀速运动。物体在这 4 s 内的总位移大小是（　）",
+    "options": [
+      "A. 8 m",
+      "B. 16 m",
+      "C. 24 m",
+      "D. 32 m"
+    ],
+    "answer": "C",
+    "analysis": "思路：分段分析：先匀加速，后匀速。关键步骤：前 2 s 加速度 a = F/m = 4 m/s²，末速度 v = at = 8 m/s，位移 x₁ = ½at² = ½ × 4 × 4 = 8 m；后 2 s 匀速，x₂ = v·t = 8 × 2 = 16 m；总位移 x = 8 + 16 = 24 m。易错点：误以为撤力后物体立即停止，或全程都用匀加速公式。",
+    "knowledgePoints": [
+      "匀变速直线运动",
+      "位移分段计算"
+    ],
+    "source": "开源题库样例包（自编）"
+  }
+]

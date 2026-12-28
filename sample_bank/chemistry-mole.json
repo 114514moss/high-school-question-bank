@@ -1,0 +1,222 @@
+[
+  {
+    "id": "sb-chem-001",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "difficultyLabel": "基础",
+    "title": "1 mol H₂O 中含有氢原子的物质的量是（　）",
+    "options": [
+      "A. 1 mol",
+      "B. 2 mol",
+      "C. 0.5 mol",
+      "D. 3 mol"
+    ],
+    "answer": "B",
+    "analysis": "思路：从化学式 H₂O 出发，一个水分子含 2 个氢原子。关键步骤：1 mol H₂O 含 1 mol 水分子，由化学计量关系 n(H) = 2 × n(H₂O) = 2 mol。易错点：把 1 mol 水分子当成 1 mol 氢原子，忽略 H₂O 中氢的下标 2。",
+    "knowledgePoints": [
+      "物质的量",
+      "化学式的微观含义"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-002",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "difficultyLabel": "基础",
+    "title": "2 mol H₂SO₄ 的质量是（　）（M(H₂SO₄) = 98 g/mol）",
+    "options": [
+      "A. 98 g",
+      "B. 49 g",
+      "C. 196 g",
+      "D. 392 g"
+    ],
+    "answer": "C",
+    "analysis": "思路：质量与物质的量的关系 m = n·M。关键步骤：m = 2 mol × 98 g/mol = 196 g。单位 mol 与 g/mol 中的 mol 约去，结果为 g。易错点：把公式颠倒成 n/M 得 0.02 mol，或误用 49 g（那是 0.5 mol 的质量）。",
+    "knowledgePoints": [
+      "摩尔质量",
+      "质量计算"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-003",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "easy",
+    "difficultyLabel": "基础",
+    "title": "标准状况下，22.4 L O₂ 气体的物质的量是（　）",
+    "options": [
+      "A. 0.5 mol",
+      "B. 1 mol",
+      "C. 2 mol",
+      "D. 22.4 mol"
+    ],
+    "answer": "B",
+    "analysis": "思路：标准状况下气体摩尔体积 Vm ≈ 22.4 L/mol。关键步骤：n = V/Vm = 22.4 L ÷ 22.4 L/mol = 1 mol。易错点：忽略“标准状况”这一条件；非标准状况不能直接套用 22.4 L/mol 来求物质的量。",
+    "knowledgePoints": [
+      "气体摩尔体积",
+      "标准状况"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-004",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "将 4 g NaOH 固体溶于水配成 500 mL 溶液，所得溶液物质的量浓度是（　）（M(NaOH) = 40 g/mol）",
+    "options": [
+      "A. 0.1 mol/L",
+      "B. 0.2 mol/L",
+      "C. 0.4 mol/L",
+      "D. 0.02 mol/L"
+    ],
+    "answer": "B",
+    "analysis": "思路：先求溶质的物质的量，再除以溶液体积。关键步骤：n = 4 g ÷ 40 g/mol = 0.1 mol；V = 500 mL = 0.5 L；c = n/V = 0.1/0.5 = 0.2 mol/L。易错点：忘把 mL 换算成 L 得 10 mol/L，或用 4 g 加水量当作溶液体积。",
+    "knowledgePoints": [
+      "物质的量浓度",
+      "溶液配制计算"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-005",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "0.5 L 2 mol/L 的 NaCl 溶液中，Na⁺ 的物质的量是（　）",
+    "options": [
+      "A. 0.5 mol",
+      "B. 1 mol",
+      "C. 2 mol",
+      "D. 4 mol"
+    ],
+    "answer": "B",
+    "analysis": "思路：先求 NaCl 的物质的量，再按电离比例求离子。关键步骤：n(NaCl) = c·V = 2 mol/L × 0.5 L = 1 mol；NaCl 完全电离为 Na⁺ 和 Cl⁻，n(Na⁺) = n(NaCl) = 1 mol。易错点：误算成 c·V² 得 0.5 mol，或忘记这是一元盐。",
+    "knowledgePoints": [
+      "物质的量浓度",
+      "电离与离子数目"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-006",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "标准状况下 11.2 L CO₂ 气体的质量是（　）（M(CO₂) = 44 g/mol）",
+    "options": [
+      "A. 11 g",
+      "B. 22 g",
+      "C. 44 g",
+      "D. 88 g"
+    ],
+    "answer": "B",
+    "analysis": "思路：体积→物质的量→质量，用 n 作桥梁。关键步骤：n = V/Vm = 11.2 L ÷ 22.4 L/mol = 0.5 mol；m = n·M = 0.5 mol × 44 g/mol = 22 g。易错点：跳过 n 直接算错，或用 11.2 × 44。",
+    "knowledgePoints": [
+      "气体摩尔体积",
+      "质量计算"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-007",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "同温同压下，体积相同的 O₂ 和 O₃ 两种气体，它们的分子数之比是（　）",
+    "options": [
+      "A. 2:3",
+      "B. 3:2",
+      "C. 1:1",
+      "D. 1:2"
+    ],
+    "answer": "C",
+    "analysis": "思路：阿伏加德罗定律：同温同压下相同体积的气体具有相同的物质的量。关键步骤：n = V/Vm，V 相同、Vm 相同，故 n(O₂) = n(O₃)；分子数 N = n·N_A，所以分子数之比为 1:1。易错点：按氧原子个数比 2:3 误选 A，题目问的是分子数而不是原子数。",
+    "knowledgePoints": [
+      "阿伏加德罗定律",
+      "分子数与物质的量"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-008",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "difficultyLabel": "提高",
+    "title": "从 1 L 1 mol/L 的 NaCl 溶液中取出 100 mL，取出溶液中 NaCl 的物质的量浓度是（　）",
+    "options": [
+      "A. 0.1 mol/L",
+      "B. 1 mol/L",
+      "C. 10 mol/L",
+      "D. 0.01 mol/L"
+    ],
+    "answer": "B",
+    "analysis": "思路：溶液是均一、稳定的分散系。关键步骤：物质的量浓度取决于溶质与溶液体积之比，取出任意体积的溶液，其浓度与原溶液相同，仍为 1 mol/L；变化的只是取出部分所含溶质物质的量（0.1 L × 1 mol/L = 0.1 mol）。易错点：误以为浓度随体积按比例缩小。",
+    "knowledgePoints": [
+      "溶液均一性",
+      "物质的量浓度"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-009",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "difficultyLabel": "提高",
+    "title": "标准状况下，a g 某气体（摩尔质量为 M g/mol）的体积是（　）",
+    "options": [
+      "A. (aM/22.4) L",
+      "B. (22.4a/M) L",
+      "C. (22.4M/a) L",
+      "D. (a/22.4M) L"
+    ],
+    "answer": "B",
+    "analysis": "思路：用 n 作为桥梁，先求物质的量再求体积。关键步骤：n = a/M mol；V = n·Vm = (a/M) × 22.4 L = (22.4a/M) L；检查量纲：g÷(g/mol)=mol，mol×L/mol=L，正确。易错点：乘除关系颠倒，把 a 与 M 的位置放反。",
+    "knowledgePoints": [
+      "气体摩尔体积",
+      "以物质的量为中心的计算"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-chem-010",
+    "subject": "chemistry",
+    "grade": "senior-1",
+    "type": "single_choice",
+    "difficulty": "hard",
+    "difficultyLabel": "提高",
+    "title": "配制 250 mL 0.5 mol/L 的 CuSO₄ 溶液，需要称取胆矾 CuSO₄·5H₂O 的质量是（　）（M(CuSO₄·5H₂O) = 250 g/mol）",
+    "options": [
+      "A. 20 g",
+      "B. 31.25 g",
+      "C. 62.5 g",
+      "D. 40 g"
+    ],
+    "answer": "B",
+    "analysis": "思路：结晶水合物中的 CuSO₄ 物质的量等于胆矾的物质的量。关键步骤：所需 n(CuSO₄) = c·V = 0.5 mol/L × 0.25 L = 0.125 mol；需称取胆矾也为 0.125 mol，m = 0.125 mol × 250 g/mol = 31.25 g。易错点：把 250 mL 当成 1 L 或忘记换算，或误用直接含结晶水的质量混淆。",
+    "knowledgePoints": [
+      "结晶水合物计算",
+      "溶液配制计算"
+    ],
+    "source": "开源题库样例包（自编）"
+  }
+]

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1220" />
   <title>知题 · 高中题库</title>
-  <link rel="stylesheet" href="./styles.css?v=20261228c" />
-  <link rel="stylesheet" href="./experience.css?v=20261228c" />
+  <link rel="stylesheet" href="./styles.css?v=20261228d" />
+  <link rel="stylesheet" href="./experience.css?v=20261228d" />
 </head>
 <body>
     <div id="mobileNavBackdrop" class="mobile-nav-backdrop hidden" aria-hidden="true"></div>
@@ -25,6 +25,7 @@
         <button type="button" class="nav-item active" data-view="library"><span class="nav-icon">▦</span><span>题库总览</span></button>
         <button type="button" class="nav-item" data-view="wrong"><span class="nav-icon">↻</span><span>我的错题</span><span class="nav-count" id="wrongCount">0</span></button>
         <button type="button" class="nav-item" data-view="favorites"><span class="nav-icon">☆</span><span>收藏题目</span></button>
+        <button type="button" class="nav-item hidden" id="reviewTodayButton"><span class="nav-icon">↺</span><span>今日复习</span><span class="nav-count" id="reviewCount">0</span></button>
       </nav>
 
       <div class="workspace-label source-label">数据源</div>
@@ -35,6 +36,7 @@
       </div>
 
       <div class="sidebar-foot">
+        <div class="backup-tools"><button type="button" class="text-button" id="exportBackupButton">导出学习档案</button><button type="button" class="text-button" id="importBackupButton">导入备份</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden></div>
         <div class="mini-tip"><span>⌁</span><span>错题与收藏保存在当前浏览器</span></div>
         <div class="version">v0.1 · Open Question Bank</div>
       </div>
@@ -117,7 +119,8 @@
           <h3>题目列表 <small id="pageRange" aria-live="polite"></small></h3>
           <div class="sort-wrap"><label for="sortSelect">排序</label><select id="sortSelect"><option value="recommended">推荐</option><option value="difficulty-asc">难度从低到高</option><option value="difficulty-desc">难度从高到低</option></select></div>
         </div>
-        <div id="questionList" class="question-list"></div>
+        <div id="reviewListBanner" class="review-banner hidden"><span id="reviewListBannerText">复习模式：回忆解题思路后再核对答案。</span><button type="button" class="text-button" id="exitReviewButton">结束复习</button></div>
+<div id="questionList" class="question-list"></div>
         <nav id="pagination" class="pagination hidden" aria-label="题目分页">
           <button type="button" id="prevPage" class="secondary-button">上一页</button>
           <span id="pageInfo"></span>
@@ -173,6 +176,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=20261228c"></script>
+  <script src="./app.js?v=20261228d"></script>
 </body>
 </html>

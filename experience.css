@@ -40,6 +40,20 @@ body.modal-open{overflow:hidden}
 .toast{z-index:80}
 @media (max-width:900px){.search-row{flex-wrap:wrap}.search-box{min-width:100%}}
 @media (prefers-reduced-motion:reduce){.skeleton-card{animation:none}}
+
+/* --- 第一阶段：复习横幅 / 命中提示 / 空态 / 自评 / 备份 --- */
+.review-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:14px;border-radius:10px;background:#e8f4f6;border:1px solid #b8dfe6;color:#0e5a66;font-size:14px}
+.review-banner.hidden{display:none}
+.search-hit-hint{margin:2px 0 8px;font-size:13px;color:#5a6b7b}
+.search-hit-hint mark{background:#ffe9a8;color:#5a4a10;padding:0 3px;border-radius:3px}
+.empty-state-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.self-grade{display:inline-flex;gap:10px;margin-left:12px;vertical-align:middle}
+.self-grade.hidden{display:none}
+.self-wrong{border-color:#d8a5a5;color:#a03c3c}
+.self-right{border-color:#a5cbb2;color:#2e7d4f}
+.backup-tools{display:flex;gap:14px;align-items:center;padding:10px 14px;border-top:1px solid #e3ecef}
+#reviewTodayButton.active{background:#0e7c86;color:#fff}
+
 /* --- 题干配图 --- */
 .question-figure{margin:14px 0 18px;padding:14px;border:1px solid #dce6e8;border-radius:10px;background:#fff;max-width:100%;overflow:hidden}
 .question-figure svg{display:block;max-width:100%;height:auto;color:#182a3b}

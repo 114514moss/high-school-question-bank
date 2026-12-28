@@ -77,6 +77,7 @@ python test_textbook_links.py
 PYTHONPATH=_qa_deps python test_site.py
 PYTHONPATH=_qa_deps python tests/e2e_multi_select.py
 python tests/test_verify_followup.py
+PYTHONPATH=_qa_deps python tests/test_phase1_browser.py
 ```
 
 浏览器测试需要 Playwright 与 Chrome/Edge；_qa_deps 是本机测试依赖目录（不提交）。e2e_multi_select.py 在现有快照没有多选题时跳过 UI 交互部分，只验证判分函数；没有用伪造题目充数。
@@ -84,7 +85,22 @@ python tests/test_verify_followup.py
 - test_local_api.py：本地 API 的合并题量、分页与筛选、关键字匹配、静态访问限制和 404/405 响应。
 - test_storage_contract.py / test_experience.py：真实 Chrome 下的收藏与错题持久化、存储失败降级、答案显隐、难度筛选、重置及移动导航。
 - test_verify_followup.py：真实 Chrome 下的高难题覆盖、SVG 安全净化、弹窗与抽屉键盘焦点、total/has_more 两种分页契约及自定义源失败回退。
+- test_phase1.py：阶段一结构断言（搜索、复习排程、自评、备份）与 `sample_bank/` 样例题包校验。
+- test_phase1_browser.py：真实 Chrome 下的全库搜索与恢复入口、错题→复习卡到期、答对后箱位推进、开放题自评与 JSON 备份往返。
 - e2e_multi_select.py：多选判分的纯前端断言；真实 UI 多选交互在无多选数据时跳过，待有合规样例后再补测。
+
+## 第一阶段新能力（已实现）
+
+> 路线与阶段退出条件见 [docs/roadmap.md](docs/roadmap.md)，本阶段验收记录见 [docs/phase1-plan.md](docs/phase1-plan.md)。
+
+> 本阶段以“先想一步，学会为止”为目标，先把一个学习闭环做对。以下为已经在仓库中实现并经自动化/真实 Chrome 验证的能力；产品效果仍需真实学生使用验证。
+
+- 全库搜索：同时匹配题干、选项、解析、知识点与主题；多词需全部命中（AND），全角/半角与多余空格归一；命中选项时卡片显示命中提示；零结果提供“在全库搜索”与“清除关键词”恢复入口。
+- 本地复习排程（`qbank_review_v2`）：答错 → 约 20 小时后到期；答对 → 箱号加一，依次按 3 / 7 / 14 天安排下次复习（最高箱为 14 天）。到期题从“今日复习”进入，单次最多 20 题。判分函数返回“未判定”时不会自动排程，由下方的自评动作决定。
+- 开放作答的自我核对：参考答案为“见解析”或缺少可自动判定答案的题，提交后可点“仍不会，记入错题”或“已做对”；分别记错并安排约 20 小时后复习，或移出错题并安排下次复习。不会伪造自动评分。参考答案为具体文本的填空题仍按答案核对，不显示自评按钮。
+- 学习数据备份：侧栏“导出学习档案 / 导入备份”，JSON（version 1，format 为 zhiti-qbank-backup）含错题、收藏、复习卡与难度偏好，不含 API Key；导入前先校验再整体写入，纯本地，无上传。
+- 自编样例题包：`sample_bank/` 下按学科提供 42 道自编样例（数学、物理、化学各 10 道单选，英语阅读 6 道，语文材料题 6 道）。样例作为独立 JSON 交付与校验，尚未并入默认题源或界面题型计数；要试用可在“配置数据源”填入返回这些 JSON 的地址（跨域需由托管方允许）。题干表述与答案仅用于开发演示，未经教研审定。
+- 透明标注：由 `topicId` 教材册序区间推断的年级在卡片与详情显示“（推断）”；该推断不是学校统一教学进度。
 
 ## 后续可扩展
 
@@ -96,7 +112,7 @@ python tests/test_verify_followup.py
 
 ## 数据字段与质量说明
 
-## 当前数据概览
+### 当前数据概览
 
 - 静态前端：12 道 questions.json 样例题 + 九科随站快照共 5941 道，合并去重后 5953 道；默认仅显示高中范围。快照来源、年级映射限制见下文。
 - 数据文件：questions.json
@@ -139,7 +155,7 @@ title, answer, analysis, knowledgePoints, source
 2. **二级：学习进度 / 题型分类**。在当前学科范围内继续选择高一、高二、高三，或单选、多选、填空、计算、解答、阅读、完形、写作、材料、实验等题型。
 
 学科下拉框与学科卡片保持同步。题目每页 40 道，显示当前范围，切换筛选或排序时回到第一页。
-客观题答错后进入“我的错题”，重复答错不重复计数，答对后移出；记录保存在当前浏览器。填空可配置 `acceptedAnswers`（或 `accepted_answers`），主观题默认自行核对。
+可自动判定的题答错后进入“我的错题”，重复答错不重复计数，答对后移出；记录保存在当前浏览器。填空可配置 `acceptedAnswers`（或 `accepted_answers`），支持分数与小数等价；开放题提交后由学生对照参考答案自评。
 
 桌面端回归：安装 Playwright 和 Chrome 后运行 `python test_site.py`。默认题源测试使用仓库内九科快照，不依赖外网。
 

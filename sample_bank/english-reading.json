@@ -1,0 +1,100 @@
+[
+  {
+    "id": "sb-eng-001",
+    "subject": "english",
+    "grade": "senior-2",
+    "type": "reading",
+    "difficulty": "easy",
+    "difficultyLabel": "基础",
+    "title": "阅读下面的短文，回答后面的问题。\n\nMany students believe that the more hours they study, the better their grades will be. Recent research, however, suggests that how you study matters far more than how long you study. Psychologists have found that spacing your practice over several days leads to much stronger memory than studying the same material in one long session. This is called the spacing effect. \n\nAsking yourself questions while reading is another powerful technique. Instead of simply re-reading a chapter, try to explain the main idea in your own words and predict what the writer will say next. These small habits force your brain to work actively, which makes the knowledge easier to recall later.\n\n问题：Why is spacing practice over several days more effective than one long session?",
+    "answer": "Because studying the same material in several shorter sessions over days leads to much stronger memory than studying it in one long session (the spacing effect).",
+    "analysis": "思路：题目问的是“间隔练习为什么比一次性长时间学习更有效”。关键步骤：定位第一段最后两句，文中明确指出 psychologists have found that spacing your practice over several days leads to much stronger memory than studying the same material in one long session，并称其为 the spacing effect。答题时可直接引用该研究发现，或用自己的话转述“分散多次、间隔数天能形成更牢固的记忆”。易错点：不要答成“学习时间越长越好”，原文恰恰否定了这一观点。",
+    "knowledgePoints": [
+      "事实细节",
+      "段落主旨",
+      "spacing effect"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-eng-002",
+    "subject": "english",
+    "grade": "senior-2",
+    "type": "reading",
+    "difficulty": "easy",
+    "difficultyLabel": "基础",
+    "title": "阅读下面的短文，回答后面的问题。\n\nA library in a small town decided to stay open until midnight during the examination week. At first, the librarian, Mr. Lee, worried that few people would come. To his surprise, the reading room was full every evening. Students came not only for the quiet space, but also for the sense of support. \"When I see others working hard around me, I feel I can keep going too,\" said one student. \n\n问题：Why did the students like coming to the library during the examination week? (Give at least one reason from the text.)",
+    "answer": "Because the library provided a quiet space, and because they could feel a sense of support from seeing others working hard around them.",
+    "analysis": "思路：题目要求从文中找出至少一个学生喜欢来图书馆的原因。关键步骤：定位第三句 Students came not only for the quiet space, but also for the sense of support，可知原因有两个方面：安静的学习空间，以及在他人努力学习的氛围中获得的陪伴与支持（后文学生的引语进一步印证）。易错点：只答其一也可以，但不要脱离原文加入“图书馆有免费的零食”等文中没有的信息。",
+    "knowledgePoints": [
+      "事实细节",
+      "因果推理"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-eng-003",
+    "subject": "english",
+    "grade": "senior-2",
+    "type": "reading",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "阅读下面的短文，回答后面的问题。\n\nWhen 14-year-old Mia moved to a new city, she found it hard to make friends. She spent most Saturdays alone, watching other children play football in the park. One day, a ball rolled to her feet. Instead of kicking it back, Mia picked it up and walked over to the boys. \"Can I join you?\" she asked nervously. They smiled and made room for her. By the end of the afternoon, she had learned their names and laughed more than she had in weeks.\n\nMia later said that the hardest part was not learning to play football. It was the first sentence she had to say out loud.\n\n问题：What was the hardest part for Mia according to the passage?",
+    "answer": "The hardest part was not learning to play football, but saying the first sentence out loud.",
+    "analysis": "思路：题目问作者认为对 Mia 而言最难的部分是什么。关键步骤：定位最后一段 Mia later said that the hardest part was not learning to play football. It was the first sentence she had to say out loud. 直接可得出答案：最难的是勇敢地开口说出第一句话，而不是学会踢足球。易错点：不要误答成“搬到新城市”或“在公园里独自度过周六”，那是背景而不是“最难的部分”。",
+    "knowledgePoints": [
+      "事实细节",
+      "代词与理解"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-eng-004",
+    "subject": "english",
+    "grade": "senior-2",
+    "type": "reading",
+    "difficulty": "medium",
+    "difficultyLabel": "中等",
+    "title": "阅读下面的短文，回答后面的问题。\n\nEvery autumn, millions of birds fly south for the winter. How do they find their way without maps? Scientists believe birds use several tools at the same time. Some sense the Earth's magnetic field, others rely on the position of the sun and stars, and still others remember landmarks like rivers and mountains. Young birds may follow older ones on their first journey, learning the route the way children learn to walk to school.\n\n问题：What does the writer compare young birds to? Why is this comparison used?",
+    "answer": "The writer compares young birds learning the route by following older birds to children learning to walk to school. The comparison helps readers understand that birds' navigation can be learned rather than being entirely inborn.",
+    "analysis": "思路：题目有两问：把幼鸟比作什么、为什么这样比。关键步骤：定位最后一句 Young birds may follow older ones on their first journey, learning the route the way children learn to walk to school。比喻的本体是幼鸟随年长鸟学习路线，喻体是孩子学习上学走路；其作用是化抽象为熟悉具体，说明迁徙路线可能通过跟随长辈学习获得，而非全部天生。易错点：只答 children 而漏掉“为什么”，或误以为比喻是在证明幼鸟会说话。",
+    "knowledgePoints": [
+      "修辞与写作手法",
+      "细节推断"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-eng-005",
+    "subject": "english",
+    "grade": "senior-2",
+    "type": "reading",
+    "difficulty": "hard",
+    "difficultyLabel": "提高",
+    "title": "阅读下面的短文，回答后面的问题。\n\nMany towns are replacing old street lights with LED lamps to save energy. The new lamps certainly use less electricity. Yet researchers warn that too much blue light at night can disturb human sleep and confuse insects that normally fly by moonlight. Some cities now turn the lights down late at night, when few people are on the street. They argue that a lamp that saves energy but harms health may not be a true improvement.\n\n问题：What is the author's attitude towards replacing all old street lights with bright LED lamps? Support your answer with evidence from the text.",
+    "answer": "The author is cautious / critical rather than fully supportive. Evidence: the text mentions researchers warn that too much blue light at night can disturb human sleep and confuse insects, and says a lamp that saves energy but harms health may not be a true improvement.",
+    "analysis": "思路：题目要求判断作者态度并用原文支持。关键步骤：第二句先肯定 LED 省电，但紧接着以 Yet 转折，引用研究者提醒蓝光会扰乱睡眠与昆虫，最后借城市观点指出“节能但危害健康未必是真正进步”，语气审慎、有保留。答案应明确态度（cautious / concerned / not entirely supportive），并引用 disturb human sleep and confuse insects 或 may not be a true improvement 作为证据。易错点：只答 saved energy 就判断作者完全支持，忽略了转折词 Yet 后的重点。",
+    "knowledgePoints": [
+      "作者态度",
+      "证据推理"
+    ],
+    "source": "开源题库样例包（自编）"
+  },
+  {
+    "id": "sb-eng-006",
+    "subject": "english",
+    "grade": "senior-2",
+    "type": "reading",
+    "difficulty": "hard",
+    "difficultyLabel": "提高",
+    "title": "阅读下面的短文，回答后面的问题。\n\nIn a study, two groups of students learned the same list of new words. Group A studied the list once for thirty minutes. Group B divided the thirty minutes into three ten-minute sessions, each ending with a short self-test. One week later, both groups were tested again. Group A remembered about one third of the words. Group B remembered nearly two thirds, even though their total study time was exactly the same. The researchers said the self-tests showed students where their memory was weak, so they knew what to review.\n\n问题：What can be inferred from the study about the value of self-testing?",
+    "answer": "It can be inferred that self-testing is not merely a way to measure learning but also a learning tool: it reveals weak points and guides what to review, which can improve long-term memory without extra study time.",
+    "analysis": "思路：题目要求从研究推断自我测试的价值。关键步骤：两组总学习时间相同，B 组分成三次并每次以自我测试结束，一周后记忆量约为 A 组两倍；最后一句研究者指出 self-tests showed students where their memory was weak, so they knew what to review。由此可推断自我测试一方面是检测，另一方面也通过暴露薄弱点指导后续复习，从而促进长期记忆。易错点：答“B 组花了更多时间”与原文 total study time was exactly the same 矛盾；只复述 2/3 的数据而不做推断也不完整。",
+    "knowledgePoints": [
+      "推断判断",
+      "因果推理",
+      "文章结构"
+    ],
+    "source": "开源题库样例包（自编）"
+  }
+]
