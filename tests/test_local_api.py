@@ -90,8 +90,22 @@ class LocalApiTest(unittest.TestCase):
         self.assertEqual(p["total"], 209)
         self.assertTrue(all(q["subject"] == "physics" and q["grade"] == "senior-1" for q in p["items"]))
         self.assertEqual(sum(self.get_json(f"/api/v1/questions?subject=physics&grade=senior-{g}")[0]["total"] for g in (1,2,3)), 709)
-        filtered = self.get_json("/api/v1/questions?subject=math&grade=senior-1&type=single_choice&keyword=" + urllib.parse.quote("集合"))[0]
-        self.assertTrue(any(q["id"] == "math-s1-001" for q in filtered["items"]))
+        baseline = self.get_json("/api/v1/questions?page_size=100&subject=math&grade=senior-1&type=single_choice")[0]
+        filtered = self.get_json("/api/v1/questions?page_size=100&subject=math&grade=senior-1&type=single_choice&keyword=" + urllib.parse.quote("集合"))[0]
+        keyword = "集合"
+        def fields(q):
+            return " ".join([q.get("title", ""), q.get("analysis", ""), q.get("source", ""), *q.get("knowledgePoints", [])]).lower()
+        self.assertEqual(baseline["total"], 105)
+        self.assertEqual(filtered["total"], 10)
+        self.assertLess(filtered["total"], baseline["total"])
+        self.assertEqual(len(filtered["items"]), 10)
+        self.assertTrue(all(q["subject"] == "math" and q["grade"] == "senior-1" and q["type"] == "single_choice" for q in filtered["items"]))
+        self.assertTrue(all(keyword in fields(q) for q in filtered["items"]))
+        self.assertIn("math-s1-001", [q["id"] for q in filtered["items"]])
+        listed = self.get_json("/api/v1/questions?page_size=100&subject=math&grade=senior-1&type=single_choice&keyword=" + urllib.parse.quote("集合") + "&page=2")[0]
+        self.assertEqual(listed["items"], [])
+        self.assertTrue(listed["has_more"] is False)
+        self.assertTrue(all(keyword in fields(q) for q in self.get_json("/api/v1/questions?page_size=100&keyword=" + urllib.parse.quote("集合"))[0]["items"]))
         hard = self.get_json("/api/v1/questions?subject=math&difficulty=hard&page_size=100")[0]
         self.assertTrue(hard["total"] > 0)
         self.assertTrue(all(q["difficulty"] == "hard" and q["difficultyLabel"] == "提高" for q in hard["items"]))

@@ -274,7 +274,7 @@ function render() {
 
 let lastModalFocus = null;
 function focusableIn(container) {
-  return $$('.modal-backdrop:not(.hidden) button:not([disabled]), .modal-backdrop:not(.hidden) a[href], .modal-backdrop:not(.hidden) input:not([disabled]), .modal-backdrop:not(.hidden) textarea:not([disabled]), .modal-backdrop:not(.hidden) select:not([disabled]), .modal-backdrop:not(.hidden) [tabindex="0"]').filter(el => el.offsetParent !== null);
+  return [...container.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex="0"]')].filter(el => el.offsetParent !== null);
 }
 function openModal(id) {
   if (!$$('.modal-backdrop').some(m => !m.classList.contains('hidden'))) lastModalFocus = document.activeElement;
@@ -321,6 +321,10 @@ function setSidebarOpen(open) {
   toggle.setAttribute('aria-expanded', String(next));
   toggle.setAttribute('aria-label', next ? '关闭导航菜单' : '打开导航菜单');
   document.body.classList.toggle('nav-open', next);
+  const drawerOpen = next && window.matchMedia('(max-width: 680px)').matches;
+  if (drawerOpen) { sidebar.setAttribute('role', 'dialog'); sidebar.setAttribute('aria-modal', 'true'); }
+  else { sidebar.removeAttribute('role'); sidebar.removeAttribute('aria-modal'); }
+  $('#mainContent').inert = drawerOpen;
   sidebarWasOpen = next;
   if (next) sidebar.querySelector('button')?.focus();
   else if (wasOpen && (sidebar.contains(document.activeElement) || document.activeElement === backdrop)) toggle.focus();
@@ -353,6 +357,12 @@ function isAnswerCorrect(question, answer) {
   if (question.type === 'multiple_choice') return expected.split(/[，,\s]+/).sort().join('') === actual.split(/[，,\s]+/).sort().join('');
   if (isChoiceQuestion(question)) return expected === actual || expected.startsWith(actual + '.') || expected.startsWith(actual + '、');
   if (question.type !== 'fill_blank' && !question.acceptedAnswers?.length) return null;
+  if (question.type === 'fill_blank' && /[,，;；]/.test(expected)) {
+    const expectedValues = expected.split(/[,，;；\s]+/).filter(Boolean);
+    const actualValues = actual.split(/[,，;；\s]+/).filter(Boolean);
+    const equalValue = (lhs, rhs) => lhs === rhs || numericAnswerEqual(lhs, rhs);
+    return expectedValues.length === actualValues.length && expectedValues.every(value => actualValues.some(candidate => equalValue(value, candidate))) && actualValues.every(value => expectedValues.some(candidate => equalValue(value, candidate)));
+  }
   return [question.answer, ...(question.acceptedAnswers || [])].some(value => normalizeAnswer(value) === actual || numericAnswerEqual(normalizeAnswer(value), actual));
 }
 // 填空题只比较十进制数或最简分数，不使用 eval，避免把普通文字误判为算式。
@@ -423,6 +433,43 @@ function selectAnswer(value) {
   $$('.option-item[data-option]').forEach(option => option.setAttribute('aria-checked', String(option.classList.contains('selected'))));
 }
 
+const SVG_SHAPE_TAGS = new Set(['svg','g','path','circle','ellipse','rect','line','polyline','polygon','text','tspan','title','desc','defs','clippath','lineargradient','radialgradient','stop','marker']);
+const SVG_PAINT_ATTRS = new Set(['fill','fill-opacity','fill-rule','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-dasharray','stroke-dashoffset','stroke-opacity','opacity','transform','x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','dx','dy','points','width','height','d','viewbox','preserveaspectratio','text-anchor','dominant-baseline','font-size','font-weight','font-family','font-style','offset','stop-color','stop-opacity','marker-start','marker-mid','marker-end','markerwidth','markerheight','refx','refy','orient','markerunits','gradientunits','gradienttransform','id','class']);
+// 题图仅接受无脚本的 SVG 绘图元素；属性白名单拒绝事件、链接、外链与 CSS 注入。
+function safeFigure(raw) {
+  if (!raw || !/^\s*<svg\b/i.test(raw)) return null;
+  const doc = new DOMParser().parseFromString(raw, 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return null;
+  const walk = (node) => {
+    if (!SVG_SHAPE_TAGS.has(node.nodeName.toLowerCase())) return false;
+    if (node.nodeName.toLowerCase() === 'font') return false;
+    for (const attr of [...node.attributes]) {
+      const name = attr.name.toLowerCase();
+      const value = attr.value.trim();
+      if (name === 'xmlns' && value === 'http://www.w3.org/2000/svg') continue;
+      if (!SVG_PAINT_ATTRS.has(name) || /url\s*\(|expression\s*\(|javascript:|data:/i.test(value)) return false;
+      if (name === 'id' && !/^[\w-]+$/.test(value)) return false;
+      if (name === 'font-family' && !/^[\w\s,\-'"]+$/.test(value)) return false;
+    }
+    return [...node.children].every(walk);
+  };
+  if (!walk(svg)) return null;
+  const clone = document.importNode(svg, true);
+  clone.removeAttribute('id');
+  clone.removeAttribute('class');
+  clone.setAttribute('role', 'img');
+  clone.setAttribute('aria-label', '题目配图');
+  clone.setAttribute('focusable', 'false');
+  clone.setAttribute('width', '100%');
+  clone.setAttribute('height', 'auto');
+  // 若源 SVG 使用 style 或默认命名空间重复，DOM 序列化不会加入脚本或内联样式。
+  const frame = document.createElement('figure');
+  frame.className = 'question-figure';
+  frame.appendChild(clone);
+  return frame;
+}
+
 function openQuestion(id) {
   const question = state.questions.find(q => q.id === id); if (!question) return;
   quizState.questionId = id; quizState.selectedAnswer = ''; quizState.submitted = false;
@@ -442,6 +489,17 @@ function openQuestion(id) {
     : '<a class="textbook-link" href="https://jc.pep.com.cn/" target="_blank" rel="noopener noreferrer">人教社官方电子教材目录（请选择高中、学科及册次） ↗</a>';
   const textbookLink = `<div id="textbookLinks">${officialLink}</div>`;
   $('#questionDetail').innerHTML = `<div class="question-detail-head"><span class="badge subject">${escapeHtml(SUBJECTS[question.subject] || question.subject)}</span><span class="badge type">${escapeHtml(TYPE_LABELS[question.type] || question.type)}</span><span class="badge ${getDifficultyClass(question)}">${escapeHtml(question.difficultyLabel || question.difficulty)}</span><span class="question-tag">${escapeHtml(String(question.grade || '').replace('senior-', '高'))}</span></div><h2 class="question-detail-title" id="questionModalTitle">${escapeHtml(question.title)}</h2>${options}<div class="quiz-actions"><button type="button" class="primary-button" id="submitAnswerButton" disabled>提交答案</button><span id="quizFeedback" role="status" aria-live="polite" class="quiz-feedback hidden-answer"></span></div><div id="quizAnswerBox" class="answer-box hidden-answer"><strong>参考答案</strong><p>${escapeHtml(question.answer)}</p></div><div id="quizAnalysisBox" class="analysis-box hidden-answer"><h4>答案解析</h4><p>${escapeHtml(question.analysis)}</p>${textbookLink}</div><div class="question-tags">${(question.knowledgePoints || []).map(tag => `<span class="question-tag">${escapeHtml(tag)}</span>`).join('')}</div><p style="font-size:10px;color:#94a0aa;margin:17px 0 0">来源：${escapeHtml(question.source)}</p>`;
+  const figure = safeFigure(question.figure);
+  if (figure) $('#questionDetail').querySelector('.question-detail-title').after(figure);
+  else if (/^\/assets\/fig\/[\w-]+\.webp$/i.test(question.figure || '')) {
+    const frame = document.createElement('figure');
+    frame.className = 'question-figure';
+    const img = document.createElement('img');
+    img.src = question.figure; img.alt = '题目配图'; img.loading = 'lazy'; img.decoding = 'async';
+    img.addEventListener('error', () => frame.remove());
+    frame.appendChild(img);
+    $('#questionDetail').querySelector('.question-detail-title').after(frame);
+  }
   $$('.option-item[data-option]').forEach(option => option.addEventListener('click', () => selectAnswer(option.dataset.option)));
   $$('.option-item[data-option]').forEach(option => option.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectAnswer(option.dataset.option); }
@@ -523,40 +581,82 @@ async function loadGithubSubject(subject, options = {}) {
   return request;
 }
 
+let remoteLoadToken = 0;
+let remoteLoadAbort = null;
+const MAX_REMOTE_PAGES = 100;
+function remoteItems(payload) {
+  return Array.isArray(payload) ? payload : (payload?.items || payload?.questions || payload?.data || []);
+}
+function remotePageEndpoint(endpoint, page) {
+  const url = new URL(endpoint);
+  url.searchParams.set('page', String(page));
+  url.searchParams.set('page_size', '100');
+  return url.href;
+}
+// 分页是可选协议：静态 JSON 只请求一次；分页响应按 has_more / total 读完全部题。
+async function loadCustomRows(endpoint, headers, signal) {
+  const request = async (url) => {
+    const response = await fetch(url, { headers, signal });
+    if (!response.ok) throw new Error('remote response failed');
+    return response.json();
+  };
+  // 首页也用同一页长，避免服务端按默认 40 条返回后第二页从 100 开始造成漏题。
+  const first = await request(remotePageEndpoint(endpoint, 1));
+  const rows = [...remoteItems(first)];
+  if (!rows.length) throw new Error('empty payload');
+  if (Array.isArray(first) || !Object.hasOwn(first, 'total') && !Object.hasOwn(first, 'has_more')) return rows;
+  let more = typeof first.has_more === 'boolean' ? first.has_more : Number.isFinite(Number(first.total)) && rows.length < Number(first.total);
+  let page = Number(first.page) >= 1 ? Math.trunc(Number(first.page)) : 1;
+  let pages = more ? 1 : 0;
+  while (more) {
+    if (pages >= MAX_REMOTE_PAGES || page >= MAX_REMOTE_PAGES) throw new Error('remote page limit reached');
+    page += 1; pages += 1;
+    const next = await request(remotePageEndpoint(endpoint, page));
+    const batch = remoteItems(next);
+    if (!batch.length) throw new Error('remote pagination ended early');
+    rows.push(...batch);
+    more = typeof next.has_more === 'boolean' ? next.has_more : Number.isFinite(Number(next.total)) && rows.length < Number(next.total);
+  }
+  const total = Number.isFinite(Number(first.total)) ? Number(first.total) : null;
+  if (total !== null && rows.length < total) throw new Error('remote pagination incomplete');
+  return rows;
+}
 async function tryLoadRemote(subjectOverride) {
   const trimmedBase = state.apiBase.trim();
   if (!trimmedBase) { state.questions = LOCAL_QUESTIONS; render(); return; }
+  if (isGithubSource(trimmedBase) && subjectOverride) { await loadGithubSubject(subjectOverride); return; }
+  // 自定义题源一次载入整库，学科切换在本地筛选，不重复发起请求。
+  if (!isGithubSource(trimmedBase) && subjectOverride) return;
+  const token = ++remoteLoadToken;
+  remoteLoadAbort?.abort();
+  const controller = new AbortController();
+  remoteLoadAbort = controller;
   state.remoteLoading = true;
   try {
     const headers = state.apiKey ? { 'X-API-Key': state.apiKey } : {};
     if (isGithubSource(trimmedBase)) {
-      const subject = subjectOverride || currentSubject();
-      if (!subjectOverride) { mergeRemoteQuestions(); render(); return preloadSubjects(); }
-      await loadGithubSubject(subject);
-      return;
+      mergeRemoteQuestions(); render(); return await preloadSubjects();
     }
     const endpoint = /\.json(?:\?.*)?$/i.test(trimmedBase) || /\/questions(?:\?.*)?$/i.test(trimmedBase)
       ? trimmedBase
       : `${trimmedBase.replace(/\/$/, '')}/questions`;
-    const response = await fetch(endpoint, { headers });
-    if (!response.ok) throw new Error('remote response failed');
-    const payload = await response.json();
-    const incoming = Array.isArray(payload) ? payload : (payload.items || payload.questions || payload.data || []);
-    if (!incoming.length) throw new Error('empty payload');
+    const incoming = await loadCustomRows(endpoint, headers, controller.signal);
+    if (token !== remoteLoadToken || trimmedBase !== state.apiBase) return;
     const questions = incoming.map((item, index) => normalizeRemoteQuestion(item, index)).filter(Boolean);
-    if (trimmedBase !== state.apiBase) return;
     if (!questions.length) {
       state.questions = LOCAL_QUESTIONS; render();
       showToast('未找到标明高中年级的题目，已使用本地示例');
       return;
     }
-    state.questions = questions;
+    state.questions = questions; state.page = 1;
     showToast(`已接入远程题库：${state.questions.length} 道`); render();
   } catch {
-    if (trimmedBase !== state.apiBase) return;
+    if (token !== remoteLoadToken || trimmedBase !== state.apiBase) return;
     if (!isGithubSource(trimmedBase)) { state.questions = LOCAL_QUESTIONS; render(); }
     showToast('题源暂不可用，已保留本地示例');
-  } finally { state.remoteLoading = false; }
+  } finally {
+    if (token === remoteLoadToken) { state.remoteLoading = false; remoteLoadAbort = null; }
+  }
 }
 
 function normalizeRemoteQuestion(item, index, subjectHint = currentSubject() === 'all' ? 'math' : currentSubject(), taxonomy = false) {
@@ -572,12 +672,12 @@ function normalizeRemoteQuestion(item, index, subjectHint = currentSubject() ===
   if (!grade || !title || !Object.hasOwn(SUBJECTS, subject)) return null;
   const aliases = item.acceptedAnswers ?? item.accepted_answers;
   const acceptedAnswers = Array.isArray(aliases) ? aliases.map(String) : [];
-  const difficulty = item.difficulty === 'hard' || item.difficulty === 'challenge' || item.difficulty === 3 || item.difficulty === '提高' ? 'hard' : item.difficulty === 'medium' || item.difficulty === 'standard' || item.difficulty === 2 || item.difficulty === '中等' ? 'medium' : 'easy';
+  const difficulty = item.difficulty === 'hard' || item.difficulty === 'challenge' || item.difficulty === 'advanced' || item.difficulty === 3 || item.difficulty === '提高' ? 'hard' : item.difficulty === 'medium' || item.difficulty === 'standard' || item.difficulty === 2 || item.difficulty === '中等' ? 'medium' : 'easy';
   const points = item.knowledge_points || item.knowledgePoints || item.tags || [];
   const rawOptions = item.options || item.choices || [];
   const options = Array.isArray(rawOptions) ? rawOptions.map(option => typeof option === 'string' ? option : `${option.key || option.label || ''}. ${option.text || option.value || ''}`.trim()) : Object.entries(rawOptions).map(([key,value]) => `${key}. ${value}`);
   const topic = item.topic || item.topicName || item.topicId || '';
-  return { id: String(item.id || item.question_id || `remote-${index}`), subject, grade, type, difficulty, difficultyLabel: item.difficultyLabel || ({easy:'基础', medium:'中等', hard:'提高'}[difficulty]), title, acceptedAnswers, options, answer: Array.isArray(item.answer) ? item.answer.join(', ') : String(item.answer ?? item.correct_answer ?? '见解析'), analysis: String(item.analysis || item.explanation || item.solution || '暂无解析'), knowledgePoints: Array.isArray(points) ? points : [String(points || topic)].filter(Boolean), source: String(item.source_name || item.source || 'GitHub cn-math-taxonomy') };
+  return { id: String(item.id || item.question_id || `remote-${index}`), subject, grade, type, difficulty, difficultyLabel: item.difficultyLabel || ({easy:'基础', medium:'中等', hard:'提高'}[difficulty]), title, figure: typeof item.figure === 'string' ? item.figure : '', acceptedAnswers, options, answer: Array.isArray(item.answer) ? item.answer.join(', ') : String(item.answer ?? item.correct_answer ?? '见解析'), analysis: String(item.analysis || item.explanation || item.solution || '暂无解析'), knowledgePoints: Array.isArray(points) ? points : [String(points || topic)].filter(Boolean), source: String(item.source_name || item.source || 'GitHub cn-math-taxonomy') };
 }
 
 // 上游 _h 为高中；grade 10–16 是各科教材册序，不是统一的年级。
@@ -663,17 +763,21 @@ $('#profileButton').addEventListener('click', () => openModal('#loginModal'));
 $('#loginForm').addEventListener('submit', (event) => { event.preventDefault(); const account = $('#loginAccount').value.trim(); const name = account.split('@')[0] || '学习者'; $('#profileName').textContent = name; $('#avatarText').textContent = name.slice(0,1).toUpperCase(); closeModal('#loginModal'); showToast('已进入演示账号，学习记录不会同步'); });
 $('#githubLogin').addEventListener('click', () => { closeModal('#loginModal'); showToast('GitHub OAuth 需要在后端配置 Client ID（当前为演示入口）'); });
 $$('.text-button').forEach((button) => button.addEventListener('click', () => showToast(button.textContent.includes('忘记') ? '演示登录不提供密码找回，请使用任意演示账号；学习记录仅保存在本机浏览器。' : '演示登录无需注册，点击登录即可进入学习。')));
-$('#togglePassword').addEventListener('click', () => { const input = $('#loginPassword'); input.type = input.type === 'password' ? 'text' : 'password'; $('#togglePassword').textContent = input.type === 'password' ? '显示' : '隐藏'; });
+$('#togglePassword').addEventListener('click', () => { const input = $('#loginPassword'); input.type = input.type === 'password' ? 'text' : 'password'; $('#togglePassword').textContent = input.type === 'password' ? '显示' : '隐藏'; $('#togglePassword').setAttribute('aria-label', input.type === 'password' ? '显示密码' : '隐藏密码'); });
 $('#helpButton').addEventListener('click', () => showToast('先选学科和年级或题型，点击题目后提交答案，即可查看反馈与解析。'));
 document.addEventListener('keydown', (event) => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('#searchInput').focus(); }
+  const modalOpen = $$('.modal-backdrop').some(m => !m.classList.contains('hidden'));
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !modalOpen && !sidebarWasOpen) { event.preventDefault(); $('#searchInput').focus(); }
   if (event.key === 'Escape') { closeAllModals(); setSidebarOpen(false); }
-  if (event.key === 'Tab' && $$('.modal-backdrop').some(m => !m.classList.contains('hidden'))) {
-    const focusable = focusableIn();
+  if (event.key === 'Tab' && (modalOpen || sidebarWasOpen)) {
+    const scope = modalOpen ? $$('.modal-backdrop').find(m => !m.classList.contains('hidden')) : $('#sidebarNav.mobile-open');
+    const focusable = scope ? focusableIn(scope) : [];
     if (!focusable.length) return;
     const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    const index = focusable.indexOf(document.activeElement);
+    if (index < 0) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+    else if (event.shiftKey && index === 0) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && index === focusable.length - 1) { event.preventDefault(); first.focus(); }
   }
 });
 
@@ -699,5 +803,5 @@ function renderLoadingSkeletons() {
 }
 render();
 if (difficultyFilter) difficultyFilter.addEventListener('change', () => { state.difficulty = difficultyFilter.value; writeStorage(DIFFICULTY_KEY, state.difficulty); state.page = 1; renderQuestions(); });
-if (isGithubSource(state.apiBase)) { renderLoadingSkeletons(); preloadSubjects(); }
+if (isGithubSource(state.apiBase)) { preloadSubjects(); renderLoadingSkeletons(); }
 else tryLoadRemote();

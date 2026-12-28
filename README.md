@@ -31,14 +31,18 @@ GET /api/v1/questions?type=single_choice&keyword=函数
 ## 使用体验与浏览器存储
 
 - 先选学科，再在同一学科内切换学习进度或题型；搜索、难度、排序、收藏、错题和清空筛选联动。筛选变化时回到第 1 页，每页 40 道；题库并行加载时显示骨架，远程失败回退本地样例。
-- 全屏答题前不显示参考答案。点击“直接看答案”可以主动核对答案与解析而不提交；“收起答案”再次隐藏。提交客观题后反馈对错并记录错题，主观题提供自评入口。选项支持键盘 Enter / 空格。
+- 进入答题模式时隐藏参考答案与解析。点击“直接看答案”可以主动核对而不提交；直接查看不会自动判分或记入错题。“收起答案”再次隐藏。提交客观题后才反馈对错并记录错题，主观题提供自评入口。选项支持键盘 Enter / 空格。
 - 收藏和错题仅保存在当前浏览器的 localStorage（qbank_favorites_v1、qbank_wrong_ids_v1），刷新仍保留；难度偏好保存在 qbank_difficulty_v1。无痕/禁存储或配额不足时降级为本次页面会话，并给出提示。不会跨设备同步。
 - Ctrl/Cmd+K 聚焦搜索，Esc 关闭当前弹窗；窄屏使用左上菜单打开导航抽屉。登录、注册与 GitHub 登录是原型演示，不是正式账号系统；账号和密钥不会云同步。
-- “配置数据源”只接受有效 http(s) 地址（且不含内嵌账号密码）。自定义数据源失败时保留 12 道本地样例；API 密钥如有需要仅保存在本机浏览器，不要在公共机器输入。默认公开题源无需密钥。
+- “配置数据源”只接受有效 http(s) 地址（且不含内嵌账号密码）。自定义 API 返回 total/has_more 时按每页 100 道自动翻页合并，读到完整题库后再筛选，切换学科不重复请求；普通静态 JSON 只请求一次。分页断流、空页、超过 100 页或题量不完整时保留本地样例。API 密钥如有需要仅保存在本机浏览器，不要在公共机器输入。默认公开题源无需密钥。
 
 ### 静态部署与本地运行
 
 本地 python server.py 启动 Python 标准库服务，静态页面和 /api/v1/... 可使用同一端口。Cloudflare Workers 上的静态原型只交付前端页面与题库快照；不包含 Python API、本机教材 PDF 或自定义后端代理。远程数据直连由浏览器发起，端点的跨域（CORS）和认证需要自建方支持。
+
+### 题目配图
+
+远程题目中的内嵌 SVG 按绘图元素与属性白名单净化后显示，拒绝脚本、事件属性和外链引用。随站快照中的外部题图路径在当前部署中不包含图片资源，加载失败只省略该题配图，不影响题干、作答或解析。
 
 ## 当前数据
 
@@ -49,7 +53,7 @@ GET /api/v1/questions?type=single_choice&keyword=函数
 
 ## 教材原著链接
 
-打开题目并提交答案后，解析区域优先提供已核实的人教社官方在线阅读链接（当前已接入数学 A 版必修第一册、物理必修第一册和思想政治必修 1—3）；其他册次提供[人教社官方电子教材目录](https://jc.pep.com.cn/)入口，请在官网选择高中、学科和册次。当前没有下载教材正文，官方在线阅读链接不代表授权复制或再发布。若项目同级的 `人教版高中教材` 目录包含对应的合法 PDF，解析区域还会显示本地教材链接；缺少文件时不会显示失效的本地链接。
+打开题目并提交答案（或主动查看答案）后，解析区域优先提供已核实的人教社官方在线阅读链接（当前已接入数学 A 版必修第一册、物理必修第一册和思想政治必修 1—3）；其他册次提供[人教社官方电子教材目录](https://jc.pep.com.cn/)入口，请在官网选择高中、学科和册次。当前没有下载教材正文，官方在线阅读链接不代表授权复制或再发布。若项目同级的 `人教版高中教材` 目录包含对应的合法 PDF，解析区域还会显示本地教材链接；缺少文件时不会显示失效的本地链接。
 
 教材册次映射文件为 `textbook_links.json`，官方在线阅读映射为 `textbook_official_links.json`（仅保存已核实地址），当前覆盖数学、物理、化学、生物、语文、英语、历史、地理、政治。合法本地 PDF 由本地 `server.py` 的 `/textbooks/...pdf` 路由提供，浏览器会以内嵌 PDF 方式打开。
 
@@ -59,7 +63,7 @@ GET /api/v1/questions?type=single_choice&keyword=函数
 GET /api/v1/textbook-link?subject=math&grade=senior-3
 ```
 
-如果以后要调整教材版本、册次或补充页码，可直接修改 `textbook_links.json`，并确保对应 PDF 文件存在于同级教材目录。当前链接定位到对应教材 PDF 文件；题目知识点仍显示在解析下方，后续可以继续增加 `#page=页码` 或章节定位。
+如需调整可选的本地教材映射，可修改 `textbook_links.json`，并确保对应 PDF 文件存在于同级教材目录。本地链接定位到对应教材 PDF 文件，不含页码；题目知识点仍显示在解析下方。官方在线阅读映射与本地映射独立，需分别核实来源与授权。
 
 ## 本地 API 与验证
 
@@ -69,11 +73,18 @@ GET /api/v1/textbook-link?subject=math&grade=senior-3
 python tests/test_local_api.py
 python tests/test_storage_contract.py
 python tests/test_experience.py
+python test_textbook_links.py
 PYTHONPATH=_qa_deps python test_site.py
 PYTHONPATH=_qa_deps python tests/e2e_multi_select.py
+python tests/test_verify_followup.py
 ```
 
 浏览器测试需要 Playwright 与 Chrome/Edge；_qa_deps 是本机测试依赖目录（不提交）。e2e_multi_select.py 在现有快照没有多选题时跳过 UI 交互部分，只验证判分函数；没有用伪造题目充数。
+
+- test_local_api.py：本地 API 的合并题量、分页与筛选、关键字匹配、静态访问限制和 404/405 响应。
+- test_storage_contract.py / test_experience.py：真实 Chrome 下的收藏与错题持久化、存储失败降级、答案显隐、难度筛选、重置及移动导航。
+- test_verify_followup.py：真实 Chrome 下的高难题覆盖、SVG 安全净化、弹窗与抽屉键盘焦点、total/has_more 两种分页契约及自定义源失败回退。
+- e2e_multi_select.py：多选判分的纯前端断言；真实 UI 多选交互在无多选数据时跳过，待有合规样例后再补测。
 
 ## 后续可扩展
 
@@ -82,7 +93,6 @@ PYTHONPATH=_qa_deps python tests/e2e_multi_select.py
 - 使用 PostgreSQL / SQLite 替代 JSON 文件
 - 增加教师导入、审核和下架流程
 - 使用 GitHub Actions 定时同步开放题库
-- 增加分页远程源适配、账号同步和教师审核后台
 
 ## 数据字段与质量说明
 

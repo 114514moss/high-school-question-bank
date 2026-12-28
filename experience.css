@@ -40,3 +40,16 @@ body.modal-open{overflow:hidden}
 .toast{z-index:80}
 @media (max-width:900px){.search-row{flex-wrap:wrap}.search-box{min-width:100%}}
 @media (prefers-reduced-motion:reduce){.skeleton-card{animation:none}}
+/* --- 题干配图 --- */
+.question-figure{margin:14px 0 18px;padding:14px;border:1px solid #dce6e8;border-radius:10px;background:#fff;max-width:100%;overflow:hidden}
+.question-figure svg{display:block;max-width:100%;height:auto;color:#182a3b}
+
+/* --- 触控目标与搜索热区 --- */
+.search-box{cursor:text}
+@media (max-width:680px){
+  #mobileNavToggle,#helpButton{min-width:44px;min-height:44px}
+  .search-box{min-height:44px}
+  .search-box input{height:42px;font-size:16px;flex:1;min-width:0}
+  .select-control,.search-row select,.sort-wrap select{min-height:44px;font-size:16px}
+  .search-row .filter-button{min-height:44px}
+}

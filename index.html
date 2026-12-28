@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1220" />
   <title>知题 · 高中题库</title>
-  <link rel="stylesheet" href="./styles.css?v=20261228" />
-  <link rel="stylesheet" href="./experience.css?v=20261228" />
+  <link rel="stylesheet" href="./styles.css?v=20261228c" />
+  <link rel="stylesheet" href="./experience.css?v=20261228c" />
 </head>
 <body>
     <div id="mobileNavBackdrop" class="mobile-nav-backdrop hidden" aria-hidden="true"></div>
@@ -40,7 +40,7 @@
       </div>
     </aside>
 
-    <main class="main-content" aria-label="题库主内容区">
+    <main class="main-content" id="mainContent" aria-label="题库主内容区">
       <header class="topbar" aria-label="顶部工具栏">
         <div class="breadcrumb"><span>题库总览</span><span class="breadcrumb-sep">/</span><strong id="breadcrumbCurrent">全部题目</strong></div>
         <div class="topbar-actions">
@@ -88,7 +88,7 @@
             <option value="geography">地理</option>
             <option value="politics">政治</option>
           </select>
-            <button type="button" class="filter-button" id="advancedFilterButton" title="清除搜索、难度与学科筛选"><span>☷</span>清空筛选</button>
+            <button type="button" class="filter-button" id="advancedFilterButton" title="重置搜索、学科、难度、排序以及错题或收藏视图"><span>☷</span>重置全部筛选</button>
         </div>
       </section>
 
@@ -173,6 +173,6 @@
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=20261228"></script>
+  <script src="./app.js?v=20261228c"></script>
 </body>
 </html>
