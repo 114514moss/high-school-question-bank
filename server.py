@@ -18,7 +18,7 @@ QUESTIONS_CACHE = None
 SNAPSHOT_CACHE = None
 TEXTBOOK_LINKS_CACHE = None
 OFFICIAL_TEXTBOOK_LINKS_CACHE = None
-PUBLIC_FILES = {"index.html", "styles.css", "experience.css", "app.js", "questions.json", "textbook_links.json", "textbook_official_links.json"}
+PUBLIC_FILES = {"index.html", "styles.css", "experience.css", "redesign.css", "app.js", "questions.json", "textbook_links.json", "textbook_official_links.json"}
 DIFFICULTY_MAP = {"basic": "easy", "standard": "medium", "challenge": "hard", "advanced": "hard"}
 
 # 与前端 app.js 的 SENIOR_TOPICS 保持一致：快照 topicId 前缀 + 知识点编号区间
