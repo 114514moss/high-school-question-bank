@@ -28,7 +28,20 @@ GET /api/v1/questions?type=single_choice&keyword=函数
 
 默认题源按 `topicId` 和各科教材册次映射至高一、高二、高三；小学、初中及无法确认学段的题目不进入高中题库。学习进度分组不代表各校的统一教学安排。自定义源应提供 `grade: senior-1/senior-2/senior-3` 或等价的高中年级值。
 
+## 使用体验与浏览器存储
+
+- 先选学科，再在同一学科内切换学习进度或题型；搜索、难度、排序、收藏、错题和清空筛选联动。筛选变化时回到第 1 页，每页 40 道；题库并行加载时显示骨架，远程失败回退本地样例。
+- 全屏答题前不显示参考答案。点击“直接看答案”可以主动核对答案与解析而不提交；“收起答案”再次隐藏。提交客观题后反馈对错并记录错题，主观题提供自评入口。选项支持键盘 Enter / 空格。
+- 收藏和错题仅保存在当前浏览器的 localStorage（qbank_favorites_v1、qbank_wrong_ids_v1），刷新仍保留；难度偏好保存在 qbank_difficulty_v1。无痕/禁存储或配额不足时降级为本次页面会话，并给出提示。不会跨设备同步。
+- Ctrl/Cmd+K 聚焦搜索，Esc 关闭当前弹窗；窄屏使用左上菜单打开导航抽屉。登录、注册与 GitHub 登录是原型演示，不是正式账号系统；账号和密钥不会云同步。
+- “配置数据源”只接受有效 http(s) 地址（且不含内嵌账号密码）。自定义数据源失败时保留 12 道本地样例；API 密钥如有需要仅保存在本机浏览器，不要在公共机器输入。默认公开题源无需密钥。
+
+### 静态部署与本地运行
+
+本地 python server.py 启动 Python 标准库服务，静态页面和 /api/v1/... 可使用同一端口。Cloudflare Workers 上的静态原型只交付前端页面与题库快照；不包含 Python API、本机教材 PDF 或自定义后端代理。远程数据直连由浏览器发起，端点的跨域（CORS）和认证需要自建方支持。
+
 ## 当前数据
+
 
 `questions.json` 是用于演示的本地样例数据，覆盖数学、物理、化学、生物、语文、英语、历史、地理、政治，包含高一、高二、高三，以及选择题、填空题、计算题、解答题、阅读理解、完形填空、材料题、写作题。
 
@@ -48,18 +61,35 @@ GET /api/v1/textbook-link?subject=math&grade=senior-3
 
 如果以后要调整教材版本、册次或补充页码，可直接修改 `textbook_links.json`，并确保对应 PDF 文件存在于同级教材目录。当前链接定位到对应教材 PDF 文件；题目知识点仍显示在解析下方，后续可以继续增加 `#page=页码` 或章节定位。
 
+## 本地 API 与验证
+
+/api/v1/questions 合并 12 道本地样例及九科快照，默认 page=1&page_size=40（范围 1–100）。响应包含 items,total,page,page_size,has_more；支持 subject,grade,type,keyword,difficulty 筛选。非法页码回退到第一页。未知 API 返回 JSON 404，非 GET 方法返回 JSON 405，静态服务只公开页面运行必需的白名单文件。
+
+```bash
+python tests/test_local_api.py
+python tests/test_storage_contract.py
+python tests/test_experience.py
+PYTHONPATH=_qa_deps python test_site.py
+PYTHONPATH=_qa_deps python tests/e2e_multi_select.py
+```
+
+浏览器测试需要 Playwright 与 Chrome/Edge；_qa_deps 是本机测试依赖目录（不提交）。e2e_multi_select.py 在现有快照没有多选题时跳过 UI 交互部分，只验证判分函数；没有用伪造题目充数。
+
 ## 后续可扩展
+
 
 - 接入正式账号系统和 OAuth
 - 使用 PostgreSQL / SQLite 替代 JSON 文件
 - 增加教师导入、审核和下架流程
 - 使用 GitHub Actions 定时同步开放题库
+- 增加分页远程源适配、账号同步和教师审核后台
 
 ## 数据字段与质量说明
 
 ## 当前数据概览
 
-- 数据文件：`questions.json`
+- 静态前端：12 道 questions.json 样例题 + 九科随站快照共 5941 道，合并去重后 5953 道；默认仅显示高中范围。快照来源、年级映射限制见下文。
+- 数据文件：questions.json
 - 根结构：JSON 数组，共 12 道题；每条记录使用稳定的 `id`。
 - 年级分布：高一（`senior-1`）7 道、高二（`senior-2`）2 道、高三（`senior-3`）3 道。
 - 学科枚举：`math`、`physics`、`chemistry`、`biology`、`chinese`、`english`、`history`、`geography`、`politics`，与页面筛选器保持一致。

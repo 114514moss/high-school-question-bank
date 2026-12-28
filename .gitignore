@@ -11,7 +11,7 @@ server.stderr.log
 
 # Local temporary/test artifacts
 _tmp/
-_tmp*\ntest_textbook_links.py
+_qa_deps/
 
 # OS/editor files
 .DS_Store

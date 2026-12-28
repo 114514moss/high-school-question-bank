@@ -66,10 +66,19 @@ const TYPE_CATEGORIES = [
 ];
 
 const PAGE_SIZE = 40;
+let loadCheckTimers = [];
 const WRONG_KEY = 'qbank_wrong_ids_v1';
 function loadWrongIds() {
   try {
     const ids = JSON.parse(readStorage(WRONG_KEY) || '[]');
+    return new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : []);
+  } catch { return new Set(); }
+}
+const FAVORITE_KEY = 'qbank_favorites_v1';
+const DIFFICULTY_KEY = 'qbank_difficulty_v1';
+function loadFavoriteIds() {
+  try {
+    const ids = JSON.parse(readStorage(FAVORITE_KEY) || '[]');
     return new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : []);
   } catch { return new Set(); }
 }
@@ -97,11 +106,13 @@ const writeStorage = (key, value) => { try { localStorage.setItem(key, value); r
 // 保留 classification/subject 字段，兼容现有筛选、收藏和错题逻辑。
 const GITHUB_QUESTION_BASE = 'https://raw.githubusercontent.com/xiaoyang111222/cn-math-taxonomy/main/data/questions/';
 const GITHUB_SUBJECTS = Object.keys(SUBJECTS);
+const DIFFICULTY_RANK = { easy: 1, medium: 2, hard: 3 };
 const remoteSubjectCache = new Map();
 const remoteInflight = new Map();
 const state = {
   page: 1, pageFilter: '', wrongIds: loadWrongIds(),
-  classification: 'progress', secondaryClassification: 'progress', selectedCategory: 'senior-1', subject: 'all', primarySubject: 'all', search: '', sort: 'recommended', questions: LOCAL_QUESTIONS, favorites: new Set(), wrongOnly: false, favoritesOnly: false, apiBase: readStorage('qbank_api_base') || GITHUB_QUESTION_BASE, apiKey: readStorage('qbank_api_key'), remoteLoading: false };
+  difficulty: ['easy', 'medium', 'hard'].includes(readStorage(DIFFICULTY_KEY)) ? readStorage(DIFFICULTY_KEY) : 'all',
+  classification: 'progress', secondaryClassification: 'progress', selectedCategory: 'senior-1', subject: 'all', primarySubject: 'all', search: '', sort: 'recommended', questions: LOCAL_QUESTIONS, favorites: loadFavoriteIds(), wrongOnly: false, favoritesOnly: false, apiBase: readStorage('qbank_api_base') || GITHUB_QUESTION_BASE, apiKey: readStorage('qbank_api_key'), remoteLoading: false };
 
 function setPrimarySubject(subject) {
   state.primarySubject = subject || 'all';
@@ -120,6 +131,27 @@ function getSelectedSubjectLabel() { return currentSubject() === 'all' ? '全部
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+
+let favoritePersistFailed = false;
+function syncFavoriteCount() {
+  const navItem = $$('.nav-item').find(item => item.dataset.view === 'favorites');
+  let badge = navItem ? navItem.querySelector('.nav-count') : null;
+  if (!badge && navItem) {
+    badge = document.createElement('span');
+    badge.className = 'nav-count';
+    navItem.appendChild(badge);
+  }
+  if (badge) badge.textContent = state.favorites.size;
+}
+function toggleFav(id) {
+  if (!id) return false;
+  const favored = !state.favorites.has(id);
+  if (favored) state.favorites.add(id);
+  else state.favorites.delete(id);
+  favoritePersistFailed = !writeStorage(FAVORITE_KEY, JSON.stringify([...state.favorites]));
+  syncFavoriteCount();
+  return favored;
+}
 
 function getDifficultyClass(question) { return question.difficulty === 'hard' ? 'hard' : question.difficulty === 'medium' ? 'medium' : 'easy'; }
 function textbookHref(question) {
@@ -144,7 +176,8 @@ function getVisibleQuestions() {
     const searchMatch = !query || [question.title, question.analysis, question.source, ...(question.knowledgePoints || [])].join(' ').toLowerCase().includes(query);
     const wrongMatch = !state.wrongOnly || state.wrongIds.has(question.id);
     const favoriteMatch = !state.favoritesOnly || state.favorites.has(question.id);
-    return categoryMatch && subjectMatch && searchMatch && wrongMatch && favoriteMatch;
+    const difficultyMatch = state.difficulty === 'all' || question.difficulty === state.difficulty;
+    return categoryMatch && subjectMatch && searchMatch && wrongMatch && favoriteMatch && difficultyMatch;
   });
   if (state.sort === 'difficulty-asc') list = list.sort((a,b) => ({easy:1,medium:2,hard:3}[a.difficulty] - {easy:1,medium:2,hard:3}[b.difficulty]));
   if (state.sort === 'difficulty-desc') list = list.sort((a,b) => ({easy:1,medium:2,hard:3}[b.difficulty] - {easy:1,medium:2,hard:3}[a.difficulty]));
@@ -184,8 +217,14 @@ function renderCategories() {
 }
 
 function renderQuestions() {
+  // A completed render supersedes any pending skeleton / slow-network timers.
+  if (typeof loadCheckTimers !== 'undefined') {
+    for (const timer of loadCheckTimers) clearTimeout(timer);
+    loadCheckTimers = [];
+  }
   const list = getVisibleQuestions();
-  const filter = JSON.stringify([currentSubject(), currentClassification(), state.selectedCategory, state.search, state.sort, state.apiBase]);
+  syncFavoriteCount();
+  const filter = JSON.stringify([currentSubject(), currentClassification(), state.selectedCategory, state.search, state.sort, state.apiBase, state.difficulty, [...state.favorites], [...state.wrongIds]]);
   if (filter !== state.pageFilter) {
     state.pageFilter = filter;
     state.page = 1;
@@ -203,9 +242,13 @@ function renderQuestions() {
   $('#resultCount').textContent = list.length;
   $('#emptyState').classList.toggle('hidden', list.length > 0);
   $('#questionList').classList.toggle('hidden', list.length === 0);
-  $('#questionList').innerHTML = visibleList.map((question) => `<article class="question-card"><div><div class="question-meta"><span class="badge subject">${escapeHtml(SUBJECTS[question.subject] || question.subject)}</span><span class="badge type">${escapeHtml(TYPE_LABELS[question.type] || question.type)}</span><span class="badge ${getDifficultyClass(question)}">${escapeHtml(question.difficultyLabel || question.difficulty)}</span><span>${escapeHtml(String(question.grade || '').replace('senior-', '高'))} · ${escapeHtml(question.source)}</span></div><h3 class="question-title">${escapeHtml(question.title)}</h3><div class="question-tags">${(question.knowledgePoints || []).map(tag => `<span class="question-tag">${escapeHtml(tag)}</span>`).join('')}</div></div><div class="question-actions"><button class="favorite-button" data-favorite="${escapeHtml(question.id)}" title="收藏">${state.favorites.has(question.id) ? '★' : '☆'}</button><button class="primary-button" data-question="${escapeHtml(question.id)}">查看解析</button></div></article>`).join('');
-  $$('[data-question]').forEach((button) => button.addEventListener('click', () => openQuestion(button.dataset.question)));
-  $$('[data-favorite]').forEach((button) => button.addEventListener('click', () => { const id = button.dataset.favorite; state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id); renderQuestions(); showToast(state.favorites.has(id) ? '已收藏题目' : '已取消收藏'); }));
+  $('#questionList').innerHTML = visibleList.map((question) => `<article class="question-card"><div><div class="question-meta"><span class="badge subject">${escapeHtml(SUBJECTS[question.subject] || question.subject)}</span><span class="badge type">${escapeHtml(TYPE_LABELS[question.type] || question.type)}</span><span class="badge ${getDifficultyClass(question)}">${escapeHtml(question.difficultyLabel || question.difficulty)}</span><span>${escapeHtml(String(question.grade || '').replace('senior-', '高'))} · ${escapeHtml(question.source)}</span></div><h3 class="question-title">${escapeHtml(question.title)}</h3><div class="question-tags">${(question.knowledgePoints || []).map(tag => `<span class="question-tag">${escapeHtml(tag)}</span>`).join('')}</div></div><div class="question-actions"><button type="button" class="favorite-button" data-favorite="${escapeHtml(question.id)}" title="${state.favorites.has(question.id) ? '取消收藏' : '收藏'}" aria-label="${state.favorites.has(question.id) ? '取消收藏' : '收藏'}题目" aria-pressed="${state.favorites.has(question.id)}">${state.favorites.has(question.id) ? '★' : '☆'}</button><button type="button" class="primary-button" data-question="${escapeHtml(question.id)}">查看解析</button></div></article>`).join('');
+  $$('#questionList [data-question]').forEach((button) => button.addEventListener('click', () => openQuestion(button.dataset.question)));
+  $$('#questionList [data-favorite]').forEach((button) => button.addEventListener('click', () => {
+    const favored = toggleFav(button.dataset.favorite);
+    renderQuestions();
+    showToast((favored ? '已收藏题目' : '已取消收藏') + (favoritePersistFailed ? '（当前浏览器无法保存，仅本页有效）' : ''));
+  }));
 }
 
 function changePage(delta) {
@@ -225,11 +268,74 @@ function render() {
   $('#sectionSubtitle').textContent = progress ? '选择年级，查看对应章节与练习题' : favoritesView ? '查看已收藏的练习与解析' : state.wrongOnly ? '集中复习曾经做错的题目' : '按题型查看不同形式的练习与解析';
   $('#breadcrumbCurrent').textContent = `${selectedSubject} / ${progress ? PROGRESS_CATEGORIES.find(c => c.id === state.selectedCategory)?.title || '学习进度' : favoritesView ? '收藏题目' : state.wrongOnly ? '我的错题' : TYPE_CATEGORIES.find(c => c.id === state.selectedCategory)?.title || '题型分类'}`;
   $$('.classification-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.classification === classification));
+  $$('.classification-tab').forEach(tab => tab.setAttribute('aria-selected', String(tab.classList.contains('active'))));
   renderSubjects(); renderCategories(); renderQuestions(); $('#totalStat').textContent = state.questions.length;
 }
 
-function openModal(id) { $(id).classList.remove('hidden'); }
-function closeModal(id) { $(id).classList.add('hidden'); }
+let lastModalFocus = null;
+function focusableIn(container) {
+  return $$('.modal-backdrop:not(.hidden) button:not([disabled]), .modal-backdrop:not(.hidden) a[href], .modal-backdrop:not(.hidden) input:not([disabled]), .modal-backdrop:not(.hidden) textarea:not([disabled]), .modal-backdrop:not(.hidden) select:not([disabled]), .modal-backdrop:not(.hidden) [tabindex="0"]').filter(el => el.offsetParent !== null);
+}
+function openModal(id) {
+  if (!$$('.modal-backdrop').some(m => !m.classList.contains('hidden'))) lastModalFocus = document.activeElement;
+  const modal = $(id);
+  modal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  modal.querySelector('input:not([type="hidden"]), textarea, [tabindex="0"], button')?.focus();
+}
+function closeModal(id) {
+  $(id).classList.add('hidden');
+  if (!$$('.modal-backdrop').some(m => !m.classList.contains('hidden'))) {
+    document.body.classList.remove('modal-open');
+    if (lastModalFocus?.isConnected) lastModalFocus.focus();
+    lastModalFocus = null;
+  }
+}
+function syncAnswerToggle() {
+  const toggle = $('#answerToggleButton');
+  const box = $('#quizAnswerBox');
+  if (!toggle || !box) return;
+  const hidden = box.classList.contains('hidden-answer');
+  toggle.textContent = hidden ? '直接看答案' : '收起答案';
+  toggle.setAttribute('aria-pressed', String(!hidden));
+}
+function toggleAnswerVisibility(forceShow = false) {
+  const box = $('#quizAnswerBox');
+  if (!box) return;
+  const show = forceShow || box.classList.contains('hidden-answer');
+  box.classList.toggle('hidden-answer', !show);
+  $('#quizAnalysisBox')?.classList.toggle('hidden-answer', !show);
+  syncAnswerToggle();
+}
+$('#answerToggleButton').addEventListener('click', () => toggleAnswerVisibility());
+let sidebarWasOpen = false;
+function setSidebarOpen(open) {
+  const sidebar = $('#sidebarNav');
+  const backdrop = $('#mobileNavBackdrop');
+  const toggle = $('#mobileNavToggle');
+  if (!sidebar || !toggle) return;
+  const next = Boolean(open);
+  const wasOpen = sidebarWasOpen;
+  sidebar.classList.toggle('mobile-open', next);
+  if (backdrop) backdrop.classList.toggle('hidden', !next);
+  toggle.setAttribute('aria-expanded', String(next));
+  toggle.setAttribute('aria-label', next ? '关闭导航菜单' : '打开导航菜单');
+  document.body.classList.toggle('nav-open', next);
+  sidebarWasOpen = next;
+  if (next) sidebar.querySelector('button')?.focus();
+  else if (wasOpen && (sidebar.contains(document.activeElement) || document.activeElement === backdrop)) toggle.focus();
+}
+$('#mobileNavToggle').addEventListener('click', () => setSidebarOpen(!sidebarWasOpen));
+$('#mobileNavBackdrop').addEventListener('click', () => setSidebarOpen(false));
+$('#sidebarNav').addEventListener('click', () => { if (window.matchMedia('(max-width: 680px)').matches) setSidebarOpen(false); });
+window.addEventListener('resize', () => { if (window.innerWidth > 680) setSidebarOpen(false); });
+function closeAllModals() {
+  $$('.modal-backdrop').forEach(backdrop => backdrop.classList.add('hidden'));
+  document.body.classList.remove('modal-open');
+  if (lastModalFocus?.isConnected) lastModalFocus.focus();
+  lastModalFocus = null;
+  syncAnswerToggle();
+}
 function normalizeAnswer(value) {
   return String(value ?? '').trim().replace(/^答案[:：]?\s*/i, '').replace(/[.。]$/, '').replace(/[（），−]/g, c => ({ '（':'(', '）':')', '，':',', '−':'-' }[c]));
 }
@@ -247,12 +353,23 @@ function isAnswerCorrect(question, answer) {
   if (question.type === 'multiple_choice') return expected.split(/[，,\s]+/).sort().join('') === actual.split(/[，,\s]+/).sort().join('');
   if (isChoiceQuestion(question)) return expected === actual || expected.startsWith(actual + '.') || expected.startsWith(actual + '、');
   if (question.type !== 'fill_blank' && !question.acceptedAnswers?.length) return null;
-  return [question.answer, ...(question.acceptedAnswers || [])].some(value => normalizeAnswer(value) === actual);
+  return [question.answer, ...(question.acceptedAnswers || [])].some(value => normalizeAnswer(value) === actual || numericAnswerEqual(normalizeAnswer(value), actual));
+}
+// 填空题只比较十进制数或最简分数，不使用 eval，避免把普通文字误判为算式。
+function numericAnswerEqual(expected, actual) {
+  const parse = value => {
+    const text = String(value).replace(/\s+/g, '');
+    if (/^[+-]?\d+(?:\.\d+)?$/.test(text)) return Number(text);
+    const fraction = /^([+-]?\d+)\/(\d+)$/.exec(text);
+    return fraction && Number(fraction[2]) !== 0 ? Number(fraction[1]) / Number(fraction[2]) : null;
+  };
+  const left = parse(expected), right = parse(actual);
+  return left !== null && right !== null && Math.abs(left - right) < 1e-9;
 }
 
 function submitAnswer() {
   const question = state.questions.find(q => q.id === quizState.questionId);
-  if (!question || quizState.submitted || !quizState.selectedAnswer) return;
+  if (!question || quizState.submitted || !String(quizState.selectedAnswer || '').trim()) return;
   quizState.submitted = true;
   const correct = isAnswerCorrect(question, quizState.selectedAnswer);
   const feedback = $('#quizFeedback');
@@ -272,33 +389,51 @@ function submitAnswer() {
   feedback.classList.remove('hidden-answer');
   $$('.option-item[data-option]').forEach(option => {
     const optionValue = option.dataset.option;
-    option.classList.toggle('correct', isAnswerCorrect(question, optionValue));
-    option.classList.toggle('incorrect', optionValue === quizState.selectedAnswer && !correct);
+    if (question.type === 'multiple_choice') {
+      const expectedValues = new Set(normalizeAnswer(question.answer).split(/[，,\s]+/).filter(Boolean));
+      const selectedValues = new Set(String(quizState.selectedAnswer || '').split(/[，,\s]+/).filter(Boolean));
+      option.classList.toggle('correct', expectedValues.has(optionValue));
+      option.classList.toggle('incorrect', selectedValues.has(optionValue) && !expectedValues.has(optionValue));
+    } else {
+      option.classList.toggle('correct', isAnswerCorrect(question, optionValue));
+      option.classList.toggle('incorrect', optionValue === quizState.selectedAnswer && !correct);
+    }
   });
   $('#quizAnswerBox').classList.remove('hidden-answer');
   $('#quizAnalysisBox').classList.remove('hidden-answer');
+  $('#answerToggleButton').classList.remove('hidden');
+  syncAnswerToggle();
   $('#submitAnswerButton').disabled = true;
   $('#submitAnswerButton').textContent = '已提交';
 }
 
 function selectAnswer(value) {
   if (quizState.submitted) return;
-  quizState.selectedAnswer = value;
-  $$('.option-item[data-option]').forEach(option => option.classList.toggle('selected', option.dataset.option === value));
-  const submitButton = $('#submitAnswerButton');
-  submitButton.disabled = false;
+  const question = state.questions.find(q => q.id === quizState.questionId);
+  if (question?.type === 'multiple_choice') {
+    const picked = new Set(String(quizState.selectedAnswer || '').split(/[，,\s]+/).filter(Boolean));
+    if (picked.has(value)) picked.delete(value); else picked.add(value);
+    quizState.selectedAnswer = [...picked].sort().join(',');
+    $$('.option-item[data-option]').forEach(option => option.classList.toggle('selected', picked.has(option.dataset.option)));
+  } else {
+    quizState.selectedAnswer = value;
+    $$('.option-item[data-option]').forEach(option => option.classList.toggle('selected', option.dataset.option === value));
+  }
+  $('#submitAnswerButton').disabled = !quizState.selectedAnswer;
+  $$('.option-item[data-option]').forEach(option => option.setAttribute('aria-checked', String(option.classList.contains('selected'))));
 }
 
 function openQuestion(id) {
   const question = state.questions.find(q => q.id === id); if (!question) return;
   quizState.questionId = id; quizState.selectedAnswer = ''; quizState.submitted = false;
   const options = isChoiceQuestion(question)
-    ? `<div class="option-list">${question.options.map((option, index) => {
+    ? `${question.type === 'multiple_choice' ? '<p class="multi-hint">多选题：可选择多项，再提交答案。</p>' : ''}<div class="option-list">${question.options.map((option, index) => {
         const raw = String(option);
         const value = (raw.match(/^([A-D])/i) || [null, String.fromCharCode(65 + index)])[1].toUpperCase();
-        return `<div class="option-item" data-option="${escapeHtml(value)}" role="button" tabindex="0">${escapeHtml(raw)}</div>`;
+        const multi = question.type === 'multiple_choice';
+        return `<div class="option-item${multi ? ' multi' : ''}" data-option="${escapeHtml(value)}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="false" tabindex="0" aria-label="${escapeHtml(raw)}">${escapeHtml(raw)}</div>`;
       }).join('')}</div>`
-    : `<div class="quiz-free-answer"><textarea id="freeAnswerInput" placeholder="请先写下你的答案，再点击“提交答案”"></textarea></div>`;
+    : `<div class="quiz-free-answer"><textarea id="freeAnswerInput" aria-label="你的答案" placeholder="请先写下你的答案，再点击“提交答案”"></textarea></div>`;
   const textbookUrl = textbookHref(question);
   const textbookName = textbookLabel(question);
   const official = officialTextbook(question);
@@ -306,10 +441,15 @@ function openQuestion(id) {
     ? `<a class="textbook-link" href="${escapeHtml(official.url)}" target="_blank" rel="noopener noreferrer">打开人教社官方教材：${escapeHtml(official.title)} ↗</a>`
     : '<a class="textbook-link" href="https://jc.pep.com.cn/" target="_blank" rel="noopener noreferrer">人教社官方电子教材目录（请选择高中、学科及册次） ↗</a>';
   const textbookLink = `<div id="textbookLinks">${officialLink}</div>`;
-  $('#questionDetail').innerHTML = `<div class="question-detail-head"><span class="badge subject">${escapeHtml(SUBJECTS[question.subject] || question.subject)}</span><span class="badge type">${escapeHtml(TYPE_LABELS[question.type] || question.type)}</span><span class="badge ${getDifficultyClass(question)}">${escapeHtml(question.difficultyLabel || question.difficulty)}</span><span class="question-tag">${escapeHtml(String(question.grade || '').replace('senior-', '高'))}</span></div><h2 class="question-detail-title">${escapeHtml(question.title)}</h2>${options}<div class="quiz-actions"><button class="primary-button" id="submitAnswerButton" disabled>提交答案</button><span id="quizFeedback" class="quiz-feedback hidden-answer"></span></div><div id="quizAnswerBox" class="answer-box hidden-answer"><strong>参考答案</strong><p>${escapeHtml(question.answer)}</p></div><div id="quizAnalysisBox" class="analysis-box hidden-answer"><h4>答案解析</h4><p>${escapeHtml(question.analysis)}</p>${textbookLink}</div><div class="question-tags">${(question.knowledgePoints || []).map(tag => `<span class="question-tag">${escapeHtml(tag)}</span>`).join('')}</div><p style="font-size:10px;color:#94a0aa;margin:17px 0 0">来源：${escapeHtml(question.source)}</p>`;
+  $('#questionDetail').innerHTML = `<div class="question-detail-head"><span class="badge subject">${escapeHtml(SUBJECTS[question.subject] || question.subject)}</span><span class="badge type">${escapeHtml(TYPE_LABELS[question.type] || question.type)}</span><span class="badge ${getDifficultyClass(question)}">${escapeHtml(question.difficultyLabel || question.difficulty)}</span><span class="question-tag">${escapeHtml(String(question.grade || '').replace('senior-', '高'))}</span></div><h2 class="question-detail-title" id="questionModalTitle">${escapeHtml(question.title)}</h2>${options}<div class="quiz-actions"><button type="button" class="primary-button" id="submitAnswerButton" disabled>提交答案</button><span id="quizFeedback" role="status" aria-live="polite" class="quiz-feedback hidden-answer"></span></div><div id="quizAnswerBox" class="answer-box hidden-answer"><strong>参考答案</strong><p>${escapeHtml(question.answer)}</p></div><div id="quizAnalysisBox" class="analysis-box hidden-answer"><h4>答案解析</h4><p>${escapeHtml(question.analysis)}</p>${textbookLink}</div><div class="question-tags">${(question.knowledgePoints || []).map(tag => `<span class="question-tag">${escapeHtml(tag)}</span>`).join('')}</div><p style="font-size:10px;color:#94a0aa;margin:17px 0 0">来源：${escapeHtml(question.source)}</p>`;
   $$('.option-item[data-option]').forEach(option => option.addEventListener('click', () => selectAnswer(option.dataset.option)));
+  $$('.option-item[data-option]').forEach(option => option.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectAnswer(option.dataset.option); }
+  }));
   $('#freeAnswerInput')?.addEventListener('input', event => { quizState.selectedAnswer = event.target.value; $('#submitAnswerButton').disabled = !event.target.value.trim(); });
   $('#submitAnswerButton').addEventListener('click', submitAnswer);
+  $('#answerToggleButton').classList.remove('hidden');
+  syncAnswerToggle();
   {
     const query = new URLSearchParams({ subject: question.subject, grade: question.grade });
     fetch(`./api/v1/textbook-link?${query}`).then(response => response.ok ? response.json() : null).then(result => {
@@ -479,7 +619,7 @@ $$('.nav-item').forEach((item) => item.addEventListener('click', () => {
 }));
 
 $$('[data-close-modal]').forEach(button => button.addEventListener('click', () => closeModal(`#${button.dataset.closeModal}`)));
-$$('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', (event) => { if (event.target === backdrop) backdrop.classList.add('hidden'); }));
+  $$('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', (event) => { if (event.target === backdrop) closeModal('#' + backdrop.id); }));
 $$('.classification-tab').forEach(tab => tab.addEventListener('click', () => {
   state.wrongOnly = false; state.favoritesOnly = false;
   $$('.nav-item').forEach(nav => nav.classList.toggle('active', nav.dataset.view === 'library'));
@@ -488,24 +628,54 @@ $$('.classification-tab').forEach(tab => tab.addEventListener('click', () => {
 $('#searchInput').addEventListener('input', (event) => { state.search = event.target.value; renderQuestions(); });
 $('#subjectFilter').addEventListener('change', (event) => { setPrimarySubject(event.target.value); render(); if (currentSubject() !== 'all') tryLoadRemote(currentSubject()); });
 $('#sortSelect').addEventListener('change', (event) => { state.sort = event.target.value; renderQuestions(); });
-$('#resetFilters').addEventListener('click', () => {
-  state.search = ''; setPrimarySubject('all'); state.sort = 'recommended';
+function clearFilters() {
+  state.search = ''; setPrimarySubject('all'); state.sort = 'recommended'; state.difficulty = 'all';
   state.wrongOnly = false; state.favoritesOnly = false; setSecondaryClassification('progress'); state.selectedCategory = 'senior-1';
-  $('#searchInput').value = ''; $('#subjectFilter').value = 'all'; $('#sortSelect').value = 'recommended';
+  $('#searchInput').value = ''; $('#difficultyFilter').value = 'all'; $('#subjectFilter').value = 'all'; $('#sortSelect').value = 'recommended';
+  writeStorage(DIFFICULTY_KEY, 'all');
   $$('.nav-item').forEach(nav => nav.classList.toggle('active', nav.dataset.view === 'library'));
   render();
+}
+$('#resetFilters').addEventListener('click', clearFilters);
+$('#advancedFilterButton').addEventListener('click', () => {
+  clearFilters(); showToast('已清空搜索、学科、难度和排序条件');
 });
-$('#advancedFilterButton').addEventListener('click', () => showToast('更多筛选条件将在 API 接入后开放'));
-$$('.text-button').forEach(button => button.addEventListener('click', () => showToast('该功能需要接入账户服务后开放')));
-$('#openSourceConfig').addEventListener('click', () => { $('#apiBaseInput').value = state.apiBase; $('#apiKeyInput').value = state.apiKey; openModal('#sourceModal'); });
-$('#saveSourceConfig').addEventListener('click', () => { state.apiBase = $('#apiBaseInput').value.trim(); state.apiKey = $('#apiKeyInput').value.trim(); writeStorage('qbank_api_base', state.apiBase); writeStorage('qbank_api_key', state.apiKey); closeModal('#sourceModal'); tryLoadRemote(); });
+$('#openSourceConfig').addEventListener('click', () => { $('#apiBaseInput').value = state.apiBase; $('#apiKeyInput').value = state.apiKey; $('#sourceError').textContent = ''; openModal('#sourceModal'); });
+$('#saveSourceConfig').addEventListener('click', () => {
+  const base = $('#apiBaseInput').value.trim();
+  const error = $('#sourceError');
+  let valid = true;
+  if (base) {
+    try {
+      const parsed = new URL(base);
+      valid = /^https?:$/.test(parsed.protocol) && !parsed.username && !parsed.password;
+    } catch { valid = false; }
+  }
+  if (!valid) { error.textContent = '请输入有效的 http:// 或 https:// 地址，且不要包含用户名或密码。'; $('#apiBaseInput').focus(); return; }
+  error.textContent = '';
+  state.apiBase = base || GITHUB_QUESTION_BASE;
+  state.apiKey = $('#apiKeyInput').value.trim();
+  if (!writeStorage('qbank_api_base', base) || !writeStorage('qbank_api_key', state.apiKey)) { error.textContent = '浏览器无法保存配置，本次会话仍然有效。'; }
+  closeModal('#sourceModal');
+  tryLoadRemote();
+});
 $('#profileButton').addEventListener('click', () => openModal('#loginModal'));
 $('#loginForm').addEventListener('submit', (event) => { event.preventDefault(); const account = $('#loginAccount').value.trim(); const name = account.split('@')[0] || '学习者'; $('#profileName').textContent = name; $('#avatarText').textContent = name.slice(0,1).toUpperCase(); closeModal('#loginModal'); showToast('已进入演示账号，学习记录不会同步'); });
 $('#githubLogin').addEventListener('click', () => { closeModal('#loginModal'); showToast('GitHub OAuth 需要在后端配置 Client ID（当前为演示入口）'); });
-$$('.text-button').forEach((button) => button.addEventListener('click', () => showToast(button.textContent.includes('忘记') ? '密码找回需要接入邮件服务' : '注册流程需要接入后端账号服务')));
+$$('.text-button').forEach((button) => button.addEventListener('click', () => showToast(button.textContent.includes('忘记') ? '演示登录不提供密码找回，请使用任意演示账号；学习记录仅保存在本机浏览器。' : '演示登录无需注册，点击登录即可进入学习。')));
 $('#togglePassword').addEventListener('click', () => { const input = $('#loginPassword'); input.type = input.type === 'password' ? 'text' : 'password'; $('#togglePassword').textContent = input.type === 'password' ? '显示' : '隐藏'; });
-$('#helpButton').addEventListener('click', () => showToast('先选年级或题型，再点击“查看解析”即可查看答案与解析'));
-document.addEventListener('keydown', (event) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('#searchInput').focus(); } if (event.key === 'Escape') $$('.modal-backdrop').forEach(backdrop => backdrop.classList.add('hidden')); });
+$('#helpButton').addEventListener('click', () => showToast('先选学科和年级或题型，点击题目后提交答案，即可查看反馈与解析。'));
+document.addEventListener('keydown', (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('#searchInput').focus(); }
+  if (event.key === 'Escape') { closeAllModals(); setSidebarOpen(false); }
+  if (event.key === 'Tab' && $$('.modal-backdrop').some(m => !m.classList.contains('hidden'))) {
+    const focusable = focusableIn();
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+});
 
 async function preloadSubjects() {
   const results = await Promise.allSettled(GITHUB_SUBJECTS.map(subject => loadGithubSubject(subject, { silent: true })));
@@ -514,6 +684,20 @@ async function preloadSubjects() {
   if (failed.length) showToast(`${failed.map(id => SUBJECTS[id]).join('、')}题库加载失败，暂显示示例题`);
 }
 
+const difficultyFilter = $('#difficultyFilter');
+if (difficultyFilter) difficultyFilter.value = state.difficulty;
+function renderLoadingSkeletons() {
+  if (remoteSubjectCache.size || remoteInflight.size === 0) return;
+  const list = $('#questionList');
+  if (!list || !list.querySelector('.skeleton-card')) {
+    list.innerHTML = Array.from({length: 5}, () => '<div class="skeleton-card" aria-hidden="true"><div class="skeleton-line title"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>').join('');
+  }
+  $('#totalStat').textContent = '加载中…';
+  if ($('#pageRange')) $('#pageRange').textContent = '正在加载题库…';
+  for (const fn of loadCheckTimers) clearTimeout(fn);
+  loadCheckTimers = [setTimeout(renderLoadingSkeletons, 600), setTimeout(() => { if (!remoteSubjectCache.size && remoteInflight.size > 0) { render(); showToast('题库加载较慢，先显示本地示例'); } }, 9000)];
+}
 render();
-if (isGithubSource(state.apiBase)) preloadSubjects();
+if (difficultyFilter) difficultyFilter.addEventListener('change', () => { state.difficulty = difficultyFilter.value; writeStorage(DIFFICULTY_KEY, state.difficulty); state.page = 1; renderQuestions(); });
+if (isGithubSource(state.apiBase)) { renderLoadingSkeletons(); preloadSubjects(); }
 else tryLoadRemote();

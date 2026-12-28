@@ -6,10 +6,12 @@
   <meta name="theme-color" content="#0b1220" />
   <title>知题 · 高中题库</title>
   <link rel="stylesheet" href="./styles.css?v=20261228" />
+  <link rel="stylesheet" href="./experience.css?v=20261228" />
 </head>
 <body>
+    <div id="mobileNavBackdrop" class="mobile-nav-backdrop hidden" aria-hidden="true"></div>
   <div class="app-shell">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebarNav" aria-label="题库侧边栏">
       <div class="brand">
         <div class="brand-mark">知</div>
         <div>
@@ -20,30 +22,31 @@
 
       <div class="workspace-label">题库导航</div>
       <nav class="nav-list" aria-label="题库导航">
-        <button class="nav-item active" data-view="library"><span class="nav-icon">▦</span><span>题库总览</span></button>
-        <button class="nav-item" data-view="wrong"><span class="nav-icon">↻</span><span>我的错题</span><span class="nav-count" id="wrongCount">0</span></button>
-        <button class="nav-item" data-view="favorites"><span class="nav-icon">☆</span><span>收藏题目</span></button>
+        <button type="button" class="nav-item active" data-view="library"><span class="nav-icon">▦</span><span>题库总览</span></button>
+        <button type="button" class="nav-item" data-view="wrong"><span class="nav-icon">↻</span><span>我的错题</span><span class="nav-count" id="wrongCount">0</span></button>
+        <button type="button" class="nav-item" data-view="favorites"><span class="nav-icon">☆</span><span>收藏题目</span></button>
       </nav>
 
       <div class="workspace-label source-label">数据源</div>
       <div class="source-card">
         <div class="source-status"><span class="status-dot"></span>GitHub 题库已接入</div>
         <div class="source-name"><a href="https://github.com/xiaoyang111222/cn-math-taxonomy" target="_blank" rel="noopener noreferrer">xiaoyang111222 / cn-math-taxonomy</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>（高中筛选）</div>
-        <button class="source-link" id="openSourceConfig">配置数据源 <span>→</span></button>
+        <button type="button" class="source-link" id="openSourceConfig">配置数据源 <span>→</span></button>
       </div>
 
       <div class="sidebar-foot">
-        <div class="mini-tip"><span>⌁</span><span>支持 Markdown 与 LaTeX 公式</span></div>
+        <div class="mini-tip"><span>⌁</span><span>错题与收藏保存在当前浏览器</span></div>
         <div class="version">v0.1 · Open Question Bank</div>
       </div>
     </aside>
 
-    <main class="main-content">
-      <header class="topbar">
+    <main class="main-content" aria-label="题库主内容区">
+      <header class="topbar" aria-label="顶部工具栏">
         <div class="breadcrumb"><span>题库总览</span><span class="breadcrumb-sep">/</span><strong id="breadcrumbCurrent">全部题目</strong></div>
         <div class="topbar-actions">
-          <button class="icon-button" id="helpButton" aria-label="使用说明">?</button>
-          <button class="profile-button" id="profileButton">
+          <button type="button" class="icon-button mobile-nav-toggle" id="mobileNavToggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="sidebarNav">☰</button>
+          <button type="button" class="icon-button" id="helpButton" aria-label="使用说明">?</button>
+          <button type="button" class="profile-button" id="profileButton">
             <span class="avatar" id="avatarText">示</span>
             <span class="profile-meta"><strong id="profileName">示例用户</strong><small>学习者</small></span>
             <span class="chevron">⌄</span>
@@ -66,7 +69,13 @@
 
       <section class="control-panel">
         <div class="search-row">
-          <div class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="搜索题干、知识点或来源" /><kbd>⌘ K</kbd></div>
+          <div class="search-box"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="搜索题干、知识点或来源" aria-label="搜索题干、知识点或来源" /><kbd>Ctrl K</kbd></div>
+          <select id="difficultyFilter" class="select-control difficulty-select" aria-label="筛选难度">
+            <option value="all">全部难度</option>
+            <option value="easy">基础</option>
+            <option value="medium">中等</option>
+            <option value="hard">提高</option>
+          </select>
           <select id="subjectFilter" class="select-control" aria-label="筛选学科">
             <option value="all">全部学科</option>
             <option value="math">数学</option>
@@ -79,7 +88,7 @@
             <option value="geography">地理</option>
             <option value="politics">政治</option>
           </select>
-          <button class="filter-button" id="advancedFilterButton"><span>☷</span>筛选</button>
+            <button type="button" class="filter-button" id="advancedFilterButton" title="清除搜索、难度与学科筛选"><span>☷</span>清空筛选</button>
         </div>
       </section>
 
@@ -100,68 +109,70 @@
           <div class="result-meta"><span id="resultCount">0</span> 道题目</div>
         </div>
         <div class="classification-tabs" role="tablist" aria-label="二级分类">
-          <button class="classification-tab active" data-classification="progress" role="tab">按学习进度</button>
-          <button class="classification-tab" data-classification="type" role="tab">按题型分类</button>
+          <button type="button" class="classification-tab active" data-classification="progress" role="tab" aria-selected="true">按学习进度</button>
+          <button type="button" class="classification-tab" data-classification="type" role="tab" aria-selected="false">按题型分类</button>
         </div>
         <div id="categoryGrid" class="category-grid"></div>
         <div class="questions-header">
           <h3>题目列表 <small id="pageRange" aria-live="polite"></small></h3>
-          <div class="sort-wrap"><span>排序</span><select id="sortSelect"><option value="recommended">推荐</option><option value="difficulty-asc">难度从低到高</option><option value="difficulty-desc">难度从高到低</option></select></div>
+          <div class="sort-wrap"><label for="sortSelect">排序</label><select id="sortSelect"><option value="recommended">推荐</option><option value="difficulty-asc">难度从低到高</option><option value="difficulty-desc">难度从高到低</option></select></div>
         </div>
         <div id="questionList" class="question-list"></div>
         <nav id="pagination" class="pagination hidden" aria-label="题目分页">
-          <button id="prevPage" class="secondary-button">上一页</button>
+          <button type="button" id="prevPage" class="secondary-button">上一页</button>
           <span id="pageInfo"></span>
-          <button id="nextPage" class="secondary-button">下一页</button>
+          <button type="button" id="nextPage" class="secondary-button">下一页</button>
         </nav>
-        <div id="emptyState" class="empty-state hidden"><div class="empty-icon">⌁</div><h3>没有找到匹配题目</h3><p>换一个关键词或清除筛选条件试试。</p><button class="secondary-button" id="resetFilters">清除筛选</button></div>
+        <div id="emptyState" class="empty-state hidden"><div class="empty-icon">⌁</div><h3>没有找到匹配题目</h3><p>换一个关键词或清除筛选条件试试。</p><button type="button" class="secondary-button" id="resetFilters">清除筛选</button></div>
       </section>
     </main>
   </div>
 
   <div class="modal-backdrop hidden" id="loginModal">
     <div class="modal-card login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-      <button class="modal-close" data-close-modal="loginModal">×</button>
+      <button type="button" class="modal-close" data-close-modal="loginModal" aria-label="关闭登录弹窗">×</button>
       <div class="login-mark">知</div>
       <div class="eyebrow">WELCOME BACK</div>
       <h2 id="loginTitle">登录知题</h2>
       <p class="modal-subtitle">演示登录不提供账号同步，错题保存在当前浏览器</p>
       <form id="loginForm">
         <label>邮箱或手机号<input id="loginAccount" required value="demo@example.com" placeholder="you@example.com" /></label>
-        <label>密码<div class="password-wrap"><input id="loginPassword" required type="password" value="123456" placeholder="请输入密码" /><button type="button" id="togglePassword">显示</button></div></label>
+        <label for="loginPassword">密码</label><div class="password-wrap"><input id="loginPassword" required type="password" value="123456" placeholder="请输入密码" /><button type="button" id="togglePassword" aria-label="显示密码">显示</button></div>
         <div class="form-row"><label class="checkbox-label"><input type="checkbox" checked /> 记住我</label><button type="button" class="text-button">忘记密码？</button></div>
         <button class="primary-button full-width" type="submit">登录</button>
       </form>
       <div class="login-divider"><span>或</span></div>
-      <button class="github-button" id="githubLogin"><span class="github-mark">◉</span>使用 GitHub 登录（演示）</button>
-      <p class="login-foot">首次使用？<button class="text-button">创建学习账号</button></p>
+      <button type="button" class="github-button" id="githubLogin"><span class="github-mark">◉</span>使用 GitHub 登录（演示）</button>
+      <p class="login-foot">首次使用？<button type="button" class="text-button">创建学习账号</button></p>
     </div>
   </div>
 
   <div class="modal-backdrop hidden" id="questionModal">
-    <div class="modal-card question-modal fullscreen-question-modal" role="dialog" aria-modal="true" aria-labelledby="questionModalTitle">
-      <button class="modal-close" data-close-modal="questionModal">×</button>
+    <div class="modal-card question-modal fullscreen-question-modal" role="dialog" aria-modal="true" aria-label="题目详情" aria-labelledby="questionModalTitle">
+      <button type="button" class="modal-close" data-close-modal="questionModal" aria-label="关闭题目弹窗">×</button>
+      <button type="button" class="secondary-button answer-toggle-button" id="answerToggleButton" aria-controls="quizAnswerBox quizAnalysisBox" aria-pressed="false">直接看答案</button>
       <div id="questionDetail"></div>
     </div>
   </div>
 
   <div class="modal-backdrop hidden" id="sourceModal">
     <div class="modal-card source-modal" role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle">
-      <button class="modal-close" data-close-modal="sourceModal">×</button>
+      <button type="button" class="modal-close" data-close-modal="sourceModal" aria-label="关闭数据源弹窗">×</button>
       <div class="eyebrow">DATA CONNECTION</div>
       <h2 id="sourceModalTitle">配置数据源</h2>
       <p class="modal-subtitle">默认接入 GitHub 公开题库，失败时自动回退到本地示例数据。也可以替换为自建 API 或其他 GitHub Raw JSON。</p>
       <label>题库 API 地址<input id="apiBaseInput" placeholder="默认：GitHub cn-math-taxonomy Raw 数据源" /></label>
+      <p id="sourceError" class="source-error" role="alert" aria-live="polite"></p>
       <label>API Key（可选）<input id="apiKeyInput" type="password" placeholder="仅保存在当前浏览器" /></label>
       <div class="source-options">
         <div class="source-option"><strong>推荐：自建 FastAPI</strong><span>支持 /questions?subject=math 等接口</span></div>
         <div class="source-option"><strong>GitHub Raw JSON</strong><span>直接填写 JSON 文件地址也可以</span></div>
       </div>
-      <div class="modal-actions"><button class="secondary-button" data-close-modal="sourceModal">取消</button><button class="primary-button" id="saveSourceConfig">保存并刷新</button></div>
+      <div class="modal-actions"><button type="button" class="secondary-button" data-close-modal="sourceModal">取消</button><button type="button" class="primary-button" id="saveSourceConfig">保存并刷新</button></div>
     </div>
   </div>
 
-  <div class="toast hidden" id="toast"></div>
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
   <script src="./app.js?v=20261228"></script>
 </body>
 </html>
