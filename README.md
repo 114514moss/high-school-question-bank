@@ -22,11 +22,11 @@ GET /api/v1/questions?subject=math&grade=senior-1
 GET /api/v1/questions?type=single_choice&keyword=函数
 ```
 
-页面默认接入 GitHub 公开题库 `xiaoyang111222/cn-math-taxonomy` 的 Raw JSON：首次打开先使用内置 12 道样例题，随后在后台预加载各学科的 `data/questions/{subject}.json`，并将已加载结果缓存在当前页面；因此学科卡片和二级分类会逐步显示完整数量，首屏仍不等待远程网络。远程请求失败时会继续使用页面内置的本地示例题库。点击左侧“配置数据源”仍可以替换为自建 FastAPI 地址或其他 GitHub Raw JSON。该仓库声明 CC BY-NC 4.0，正式使用前请保留署名并确认非商业用途。登录窗口与 GitHub 登录入口也是演示交互，不会连接真实账号服务。
+页面默认接入 [xiaoyang111222/cn-math-taxonomy](https://github.com/xiaoyang111222/cn-math-taxonomy) 的九科 Raw JSON（[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)，仅限非商业用途并须保留署名）。页面先显示 12 道样例题，再并行加载九科；Raw 不可用时尝试同站快照，仍不可用则保留样例。可在“配置数据源”切换自建 API 或其他 Raw JSON。演示登录不提供账号同步。
 
 兼容返回格式：数组、`{"items": [...]}`、`{"questions": [...]}` 或 `{"data": [...]}`。远程字段支持 `stem/question/text/title`、`analysis/explanation/solution`、`knowledge_points/knowledgePoints/tags` 等常见命名。
 
-政治学科的 `cn-math-taxonomy` 题目有些记录不直接提供 `grade`，页面会根据 `topicId` 的教材分组补全年级：`h001-h046` 映射高一、`h047-h103` 映射高二、`h104-h153` 映射高三；若第三方数据提供显式年级，则优先使用显式值。
+默认题源按 `topicId` 和各科教材册次映射至高一、高二、高三；小学、初中及无法确认学段的题目不进入高中题库。学习进度分组不代表各校的统一教学安排。自定义源应提供 `grade: senior-1/senior-2/senior-3` 或等价的高中年级值。
 
 ## 当前数据
 
@@ -98,7 +98,10 @@ title, answer, analysis, knowledgePoints, source
 1. **一级：学科**。页面先展示全部学科、数学、物理、化学、生物、语文、英语、历史、地理、政治卡片；选择学科后，题目列表和二级分类数量都会同步收窄。
 2. **二级：学习进度 / 题型分类**。在当前学科范围内继续选择高一、高二、高三，或单选、多选、填空、计算、解答、阅读、完形、写作、材料、实验等题型。
 
-学科下拉框与学科卡片保持同步，搜索、错题、收藏和重置筛选也会保留这套两级状态。
+学科下拉框与学科卡片保持同步。题目每页 40 道，显示当前范围，切换筛选或排序时回到第一页。
+客观题答错后进入“我的错题”，重复答错不重复计数，答对后移出；记录保存在当前浏览器。填空可配置 `acceptedAnswers`（或 `accepted_answers`），主观题默认自行核对。
+
+桌面端回归：安装 Playwright 和 Chrome 后运行 `python test_site.py`。默认题源测试使用仓库内九科快照，不依赖外网。
 
 ## 文案与质量检查
 

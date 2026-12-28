@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1220" />
   <title>知题 · 高中题库</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261228" />
 </head>
 <body>
   <div class="app-shell">
@@ -21,14 +21,14 @@
       <div class="workspace-label">题库导航</div>
       <nav class="nav-list" aria-label="题库导航">
         <button class="nav-item active" data-view="library"><span class="nav-icon">▦</span><span>题库总览</span></button>
-        <button class="nav-item" data-view="wrong"><span class="nav-icon">↻</span><span>我的错题</span><span class="nav-count">12</span></button>
+        <button class="nav-item" data-view="wrong"><span class="nav-icon">↻</span><span>我的错题</span><span class="nav-count" id="wrongCount">0</span></button>
         <button class="nav-item" data-view="favorites"><span class="nav-icon">☆</span><span>收藏题目</span></button>
       </nav>
 
       <div class="workspace-label source-label">数据源</div>
       <div class="source-card">
         <div class="source-status"><span class="status-dot"></span>GitHub 题库已接入</div>
-        <div class="source-name">cn-math-taxonomy / 可配置 API</div>
+        <div class="source-name"><a href="https://github.com/xiaoyang111222/cn-math-taxonomy" target="_blank" rel="noopener noreferrer">xiaoyang111222 / cn-math-taxonomy</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>（高中筛选）</div>
         <button class="source-link" id="openSourceConfig">配置数据源 <span>→</span></button>
       </div>
 
@@ -105,10 +105,15 @@
         </div>
         <div id="categoryGrid" class="category-grid"></div>
         <div class="questions-header">
-          <h3>题目列表</h3>
+          <h3>题目列表 <small id="pageRange" aria-live="polite"></small></h3>
           <div class="sort-wrap"><span>排序</span><select id="sortSelect"><option value="recommended">推荐</option><option value="difficulty-asc">难度从低到高</option><option value="difficulty-desc">难度从高到低</option></select></div>
         </div>
         <div id="questionList" class="question-list"></div>
+        <nav id="pagination" class="pagination hidden" aria-label="题目分页">
+          <button id="prevPage" class="secondary-button">上一页</button>
+          <span id="pageInfo"></span>
+          <button id="nextPage" class="secondary-button">下一页</button>
+        </nav>
         <div id="emptyState" class="empty-state hidden"><div class="empty-icon">⌁</div><h3>没有找到匹配题目</h3><p>换一个关键词或清除筛选条件试试。</p><button class="secondary-button" id="resetFilters">清除筛选</button></div>
       </section>
     </main>
@@ -120,7 +125,7 @@
       <div class="login-mark">知</div>
       <div class="eyebrow">WELCOME BACK</div>
       <h2 id="loginTitle">登录知题</h2>
-      <p class="modal-subtitle">登录后同步错题、收藏与学习进度</p>
+      <p class="modal-subtitle">演示登录不提供账号同步，错题保存在当前浏览器</p>
       <form id="loginForm">
         <label>邮箱或手机号<input id="loginAccount" required value="demo@example.com" placeholder="you@example.com" /></label>
         <label>密码<div class="password-wrap"><input id="loginPassword" required type="password" value="123456" placeholder="请输入密码" /><button type="button" id="togglePassword">显示</button></div></label>
@@ -157,6 +162,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=20261228"></script>
 </body>
 </html>
