@@ -294,14 +294,36 @@ function renderSubjects() {
   if (subjectResultCount) subjectResultCount.textContent = state.questions.filter(question => currentSubject() === 'all' || question.subject === currentSubject()).length;
 }
 
+function getTypeCategoryCounts(subject = currentSubject()) {
+  const counts = new Map();
+  for (const question of state.questions) {
+    if (subject !== 'all' && question.subject !== subject) continue;
+    counts.set(question.type, (counts.get(question.type) || 0) + 1);
+  }
+  return counts;
+}
+
+// 题型属于当前学科范围：若所选题型在本学科没有题目，回退到第一个可用题型，避免列表空白。
+function normalizeCategorySelection() {
+  if (currentClassification() !== 'type' || state.selectedCategory === 'all-category') return;
+  const counts = getTypeCategoryCounts();
+  if (counts.get(state.selectedCategory)) return;
+  const fallback = TYPE_CATEGORIES.find(category => counts.get(category.id));
+  state.selectedCategory = fallback ? fallback.id : 'all-category';
+}
+
 function renderCategories() {
-  const categories = getCategoryList();
-  $('#categoryGrid').classList.toggle('hidden', currentClassification() === 'favorites' || state.wrongOnly);
+  const classification = currentClassification();
+  const subject = currentSubject();
+  const scopedQuestions = subject === 'all' ? state.questions : state.questions.filter(q => q.subject === subject);
+  const typeCounts = getTypeCategoryCounts(subject);
+  // 题型卡片只展示当前学科实际拥有的题型：数学下不再出现写作、完形、阅读理解等零计数卡片。
+  const categories = classification === 'type'
+    ? [{ id: 'all-category', title: '全部题型', code: 'ALL TYPES', desc: '查看本学科的全部题型', count: scopedQuestions.length }, ...TYPE_CATEGORIES.filter(category => (typeCounts.get(category.id) || 0) > 0).map(category => ({ ...category, count: typeCounts.get(category.id) }))]
+    : getCategoryList().map(category => ({ ...category, count: scopedQuestions.filter(q => classification === 'progress' ? q.grade === category.id : q.type === category.id).length }));
+  $('#categoryGrid').classList.toggle('hidden', classification === 'favorites' || state.wrongOnly);
   $('#categoryGrid').innerHTML = categories.map((category) => {
-    const subject = currentSubject();
-    const scopedQuestions = subject === 'all' ? state.questions : state.questions.filter(q => q.subject === subject);
-    const count = currentClassification() === 'progress' ? scopedQuestions.filter(q => q.grade === category.id).length : scopedQuestions.filter(q => q.type === category.id).length;
-    return `<button class="category-card ${state.selectedCategory === category.id ? 'selected' : ''}" data-category="${category.id}"><div class="category-top"><span class="category-title">${category.title}</span><span class="category-code">${category.code}</span></div><div class="category-desc">${category.desc}</div><div class="category-count">${count} 道题目</div></button>`;
+    return `<button class="category-card ${state.selectedCategory === category.id ? 'selected' : ''}" data-category="${category.id}"><div class="category-top"><span class="category-title">${category.title}</span><span class="category-code">${category.code}</span></div><div class="category-desc">${category.desc}</div><div class="category-count">${category.count} 道题目</div></button>`;
   }).join('');
   $$('.category-card').forEach((button) => button.addEventListener('click', () => { state.selectedCategory = button.dataset.category; render(); }));
 }
@@ -348,6 +370,7 @@ $('#nextPage').addEventListener('click', () => changePage(1));
 
 function render() {
   const classification = currentClassification();
+  normalizeCategorySelection();
   const progress = classification === 'progress';
   const favoritesView = classification === 'favorites';
   const selectedSubject = getSelectedSubjectLabel();
@@ -356,7 +379,7 @@ function render() {
   if ($('#reviewListBannerText')) $('#reviewListBannerText').textContent = state.reviewMode ? `复习模式：回忆解题思路后再核对答案，共 ${getDueReviewIds().length} 题到期。` : '复习模式：回忆解题思路后再核对答案。';
   $('#sectionTitle').textContent = state.reviewMode ? '今日复习' : progress ? `第二步 · ${selectedSubject}学习进度` : favoritesView ? '收藏题目' : state.wrongOnly ? '我的错题' : `第二步 · ${selectedSubject}题型分类`;
   $('#sectionSubtitle').textContent = progress ? '选择年级，查看对应章节与练习题' : favoritesView ? '查看已收藏的练习与解析' : state.wrongOnly ? '集中复习曾经做错的题目' : '按题型查看不同形式的练习与解析';
-  $('#breadcrumbCurrent').textContent = `${selectedSubject} / ${progress ? PROGRESS_CATEGORIES.find(c => c.id === state.selectedCategory)?.title || '学习进度' : favoritesView ? '收藏题目' : state.wrongOnly ? '我的错题' : TYPE_CATEGORIES.find(c => c.id === state.selectedCategory)?.title || '题型分类'}`;
+  $('#breadcrumbCurrent').textContent = `${selectedSubject} / ${progress ? PROGRESS_CATEGORIES.find(c => c.id === state.selectedCategory)?.title || '学习进度' : favoritesView ? '收藏题目' : state.wrongOnly ? '我的错题' : (state.selectedCategory === 'all-category' ? '全部题型' : TYPE_CATEGORIES.find(c => c.id === state.selectedCategory)?.title) || '题型分类'}`;
   $$('.classification-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.classification === classification));
   $$('.classification-tab').forEach(tab => tab.setAttribute('aria-selected', String(tab.classList.contains('active'))));
   renderSubjects(); renderCategories(); renderQuestions(); $('#totalStat').textContent = state.questions.length;

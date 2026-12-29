@@ -82,6 +82,7 @@ PYTHONPATH=_qa_deps python test_site.py
 PYTHONPATH=_qa_deps python tests/e2e_multi_select.py
 python tests/test_verify_followup.py
 PYTHONPATH=_qa_deps python tests/test_phase1_browser.py
+PYTHONPATH=_qa_deps python tests/test_category_scope_browser.py
 ```
 
 浏览器测试需要 Playwright 与 Chrome/Edge；_qa_deps 是本机测试依赖目录（不提交）。e2e_multi_select.py 在现有快照没有多选题时跳过 UI 交互部分，只验证判分函数；没有用伪造题目充数。
@@ -91,6 +92,7 @@ PYTHONPATH=_qa_deps python tests/test_phase1_browser.py
 - test_verify_followup.py：真实 Chrome 下的高难题覆盖、SVG 安全净化、弹窗与抽屉键盘焦点、total/has_more 两种分页契约及自定义源失败回退。
 - test_phase1.py：阶段一结构断言（搜索、复习排程、自评、备份）与 `sample_bank/` 样例题包校验。
 - test_phase1_browser.py：真实 Chrome 下的全库搜索与恢复入口、错题→复习卡到期、答对后箱位推进、开放题自评与 JSON 备份往返。
+- test_category_scope_browser.py：真实 Chrome 下的学科题型范围回归（仅展示非零题型、切学科自动回退、全部题型按学科计数及搜索/错题/收藏/重置的状态一致性）。
 - e2e_multi_select.py：多选判分的纯前端断言；真实 UI 多选交互在无多选数据时跳过，待有合规样例后再补测。
 
 ## 第一阶段新能力（已实现）
