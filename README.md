@@ -71,7 +71,7 @@ GET /api/v1/textbook-link?subject=math&grade=senior-3
 
 ## 本地 API 与验证
 
-/api/v1/questions 合并 12 道本地样例及九科快照，默认 page=1&page_size=40（范围 1–100）。响应包含 items,total,page,page_size,has_more；支持 subject,grade,type,keyword,difficulty 筛选。非法页码回退到第一页。未知 API 返回 JSON 404，非 GET 方法返回 JSON 405，静态服务只公开页面运行必需的白名单文件。
+/api/v1/questions 合并 12 道本地样例及九科快照，默认 page=1&page_size=40（范围 1–100）。响应包含 items,total,page,page_size,has_more；支持 subject,grade,type,keyword,difficulty 筛选。非法页码回退到第一页。未知 API 返回 JSON 404，任意路径的非 GET 方法（POST/PUT/PATCH/DELETE）统一返回 JSON 405（带 `Cache-Control: no-store` 与 `Allow: GET, HEAD, OPTIONS`），OPTIONS 返回 204 空体并带同样 `Allow` 头与 CORS 头，静态服务只公开页面运行必需的白名单文件。
 
 ```bash
 python tests/test_local_api.py

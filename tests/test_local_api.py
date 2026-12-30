@@ -131,6 +131,29 @@ class LocalApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body, b"")
 
+    def test_method_not_allowed_and_options_contract(self):
+        expected_body = {"ok": False, "error": "method_not_allowed", "message": "Only GET is supported"}
+        for method in ("POST", "PUT", "PATCH", "DELETE"):
+            for path in ("/api", "/api/", "/api/v1/health", "/api/v1/questions?page=1",
+                         "/index.html", "/nope.html", "/index.html?x=1"):
+                status, headers, body = self.request(path, method)
+                self.assertEqual(status, 405, (method, path))
+                self.assertEqual(headers.get("Content-Type"), "application/json; charset=utf-8", (method, path))
+                self.assertIn("no-store", headers.get("Cache-Control", ""), (method, path))
+                self.assertEqual(headers.get("Allow"), "GET, HEAD, OPTIONS", (method, path))
+                payload = json.loads(body)
+                self.assertEqual(set(payload), set(expected_body), (method, path))
+                for key, value in expected_body.items():
+                    self.assertEqual(payload[key], value, (method, path, key))
+        for path in ("/api/v1/health", "/api/v1/questions", "/index.html", "/nope.html"):
+            status, headers, body = self.request(path, "OPTIONS")
+            self.assertEqual(status, 204, path)
+            self.assertEqual(body, b"", path)
+            self.assertEqual(headers.get("Allow"), "GET, HEAD, OPTIONS", path)
+            self.assertEqual(headers.get("Access-Control-Allow-Origin"), "*", path)
+            self.assertEqual(headers.get("Access-Control-Allow-Methods"), "GET, OPTIONS", path)
+            self.assertEqual(headers.get("Access-Control-Allow-Headers"), "Content-Type, X-API-Key", path)
+
     def test_static_allowlist_blocks_source_and_variants(self):
         private = ["/server.py", "/SERVER.PY", "/Server.Py?x=1", "/server.py::$DATA", "/server.py.", "/server.py%20",
                    "/README.md", "/README.MD", "/.GIT/config", "/docs/fast-server-contract.MD", "/.gitignore",
