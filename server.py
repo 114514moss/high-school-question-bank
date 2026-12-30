@@ -154,8 +154,12 @@ class Handler(SimpleHTTPRequestHandler):
         self._response_status = code
         super().send_response(code, message)
 
+    ALLOW_HEADER = "GET, HEAD, OPTIONS"
+
     def end_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
+        if getattr(self, "_response_status", 200) == 405:
+            self.send_header("Allow", self.ALLOW_HEADER)
         if self._is_api_path(urlparse(self.path).path) or getattr(self, "_response_status", 200) >= 400:
             self.send_header("Cache-Control", "no-store")
         elif self.path.startswith("/textbooks/"):
@@ -170,6 +174,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_OPTIONS(self):
         self.send_response(204)
+        self.send_header("Allow", self.ALLOW_HEADER)
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-API-Key")
         self.end_headers()
@@ -229,10 +234,7 @@ class Handler(SimpleHTTPRequestHandler):
         return None
 
     def do_POST(self):
-        if self._is_api_path(urlparse(self.path).path):
-            self.send_json({"ok": False, "error": "method_not_allowed", "message": "Only GET is supported"}, status=405)
-        else:
-            self.send_error(405, "Method not allowed")
+        self.send_json({"ok": False, "error": "method_not_allowed", "message": "Only GET is supported"}, status=405)
 
     do_PUT = do_POST
     do_PATCH = do_POST

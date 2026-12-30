@@ -1,6 +1,6 @@
 # 服务端错误/分页契约（只读审查与实测记录）
 
-> **状态说明（本次体验优化后）：** 本文是优化前的只读审查快照，用于追溯风险。P0 静态文件白名单绕过、裸 /api 与 HEAD /api 返回格式、4xx 缓存和难度筛选已在 server.py 修复，并以 tests/test_local_api.py 覆盖；以下旧实测结果不应视为当前行为或待办清单。
+> **状态说明（本次体验优化后）：** 本文是优化前的只读审查快照，用于追溯风险。P0 静态文件白名单绕过、裸 /api 与 HEAD /api 返回格式、4xx 缓存和难度筛选已在 server.py 修复；405/OPTIONS 的 `Allow: GET, HEAD, OPTIONS` 响应头与非 API 路径的 405 JSON（含 `no-store` 与统一错误体）也已修复，并以 tests/test_local_api.py 覆盖。以下旧实测结果不应视为当前行为或待办清单。
 
 
 > 本文档为 `server.py` 的只读审查产物，记录**当前实现已实测的行为**与建议的稳定契约/测试断言。
@@ -24,18 +24,18 @@
 |---|---|---|---|
 | GET `/api/v1/health` | 200 | — | `{"ok":true,"service":"question-bank-site"}` |
 | GET 未知 `/api/*`（含 `/api`、`/api/`、`/api/v1/questions/`） | 404 | `not_found` | JSON，符合契约 |
-| POST/PUT/PATCH/DELETE `/api/*` | 405 | `method_not_allowed` | JSON，符合契约（未带 `Allow` 头） |
-| POST/PUT/PATCH/DELETE 非 API 路径（含裸 `/api`） | 405 | — | `SimpleHTTPRequestHandler.send_error` 返回 HTML 文本，非 JSON |
-| HEAD `/api/*` | 404 | — | 走静态文件 404 HTML，未进入 API 路由 |
-| OPTIONS `/api/*` | 204 | — | 空体，`Allow-Methods: GET, OPTIONS`，符合 CORS 预检 |
+| POST/PUT/PATCH/DELETE `/api/*`（含裸 `/api`） | 405 | `method_not_allowed` | JSON，`Allow: GET, HEAD, OPTIONS`，`Cache-Control: no-store`（已修复） |
+| POST/PUT/PATCH/DELETE 任意非 API 路径（如 `/index.html`、`/nope.html`、带查询串） | 405 | `method_not_allowed` | JSON，`Allow: GET, HEAD, OPTIONS`，`Cache-Control: no-store`（已修复） |
+| HEAD `/api/*` | 200/404 | — | 按 GET 语义处理（已修复） |
+| OPTIONS 任意路径 | 204 | — | 空体，`Allow: GET, HEAD, OPTIONS`，保留 CORS 头 `Allow-Methods: GET, OPTIONS`（已修复） |
 | TRACE `/api/*` | 501 | — | 基类 HTML |
 | 静态敏感路径（`server.py`、`README.md`、`/.git/*`、`/tests/*` 等） | 404 | — | 小写形式走 `send_error`，返回 HTML 404 |
 
 ### 建议契约（供测试锁定）
 
-1. 任何路径以 `/api`（段边界：`/api` 或 `/api/`）开头且**不是 GET** 的请求，包括裸 `/api` 的 POST，一律返回 405 JSON；若该路径本身未知，可返回 404 JSON（但**禁止** HTML）。建议增加 `Allow: GET, OPTIONS` 头。
+1. 任意路径（含 `/api`、`/api/`、`/api/v1/*`、静态路径及带查询串变体）的 POST/PUT/PATCH/DELETE 一律返回 405 JSON，并带 `Allow: GET, HEAD, OPTIONS` 与 `Cache-Control: no-store`（已修复）。
 2. 所有 `/api/*` 未知路由返回 404 JSON `{"ok":false,"error":"not_found",...}`，含尾斜杠变体（当前已验证）。
-3. `HEAD /api/*` 建议：要么按 GET 语义处理并返回响应头，要么显式返回 405 JSON；当前返回 HTML 404 是缺陷（建议在 `do_HEAD` 中判定 `/api` 前缀，至少返回 JSON 405）。
+3. `HEAD /api/*` 已按 GET 语义返回响应头（已修复）；OPTIONS 返回 204 空体并带 `Allow: GET, HEAD, OPTIONS` 及原有 CORS 头（已修复）。
 4. 静态 404/403 可以是 HTML，但**敏感文件必须 404/403 且不可读出内容**（见 §5）。
 
 ## 3. 分页契约（`GET /api/v1/questions`）
